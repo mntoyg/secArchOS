@@ -1,0 +1,125 @@
+CXX      := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -O2
+LDFLAGS  :=
+BINDIR   := bin
+
+$(shell mkdir -p $(BINDIR))
+
+TARGETS := \
+	$(BINDIR)/install-tools \
+	$(BINDIR)/toolscanner   \
+	$(BINDIR)/build-pkg     \
+	$(BINDIR)/isobuilder    \
+	$(BINDIR)/kconfgen      \
+	$(BINDIR)/thememanager  \
+	$(BINDIR)/passcheck     \
+	$(BINDIR)/netscanner    \
+	$(BINDIR)/exploitsugg   \
+	$(BINDIR)/vpnmanager    \
+	$(BINDIR)/loganalyzer   \
+	$(BINDIR)/payloadgen    \
+	$(BINDIR)/hashcracker   \
+	$(BINDIR)/wifidetect    \
+	$(BINDIR)/bindiff       \
+	$(BINDIR)/canarytoken   \
+	$(BINDIR)/ssltls        \
+	$(BINDIR)/dnsexfil      \
+	$(BINDIR)/antiforensics \
+	$(BINDIR)/osinttimeline
+
+.PHONY: all
+all: $(TARGETS)
+	@echo ""
+	@echo "  Build สำเร็จทั้งหมด! binaries อยู่ใน ./bin/"
+	@echo ""
+
+$(BINDIR)/install-tools:  tools/install-tools.cpp  ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/toolscanner:    tools/toolscanner.cpp     ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/build-pkg:      repo/build-pkg.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/isobuilder:     iso/isobuilder.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/kconfgen:       kernel/kconfgen.cpp       ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/thememanager:   desktop/thememanager.cpp  ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/passcheck:      tools/passcheck.cpp       ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/netscanner:     tools/netscanner.cpp      ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/exploitsugg:    tools/exploitsugg.cpp     ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/vpnmanager:     tools/vpnmanager.cpp      ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/loganalyzer:    tools/loganalyzer.cpp     ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/payloadgen:     tools/payloadgen.cpp      ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/hashcracker:    tools/hashcracker.cpp     ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/wifidetect:     tools/wifidetect.cpp      ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/bindiff:        tools/bindiff.cpp         ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/canarytoken:    tools/canarytoken.cpp     ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/ssltls:         tools/ssltls.cpp          ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/dnsexfil:       tools/dnsexfil.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/antiforensics:  tools/antiforensics.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/osinttimeline:  tools/osinttimeline.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+
+.PHONY: install-tools toolscanner build-pkg isobuilder kconfgen thememanager
+.PHONY: passcheck netscanner exploitsugg vpnmanager loganalyzer payloadgen hashcracker
+.PHONY: wifidetect bindiff canarytoken ssltls dnsexfil antiforensics osinttimeline
+
+install-tools  : $(BINDIR)/install-tools
+toolscanner    : $(BINDIR)/toolscanner
+build-pkg      : $(BINDIR)/build-pkg
+isobuilder     : $(BINDIR)/isobuilder
+kconfgen       : $(BINDIR)/kconfgen
+thememanager   : $(BINDIR)/thememanager
+passcheck      : $(BINDIR)/passcheck
+netscanner     : $(BINDIR)/netscanner
+exploitsugg    : $(BINDIR)/exploitsugg
+vpnmanager     : $(BINDIR)/vpnmanager
+loganalyzer    : $(BINDIR)/loganalyzer
+payloadgen     : $(BINDIR)/payloadgen
+hashcracker    : $(BINDIR)/hashcracker
+wifidetect     : $(BINDIR)/wifidetect
+bindiff        : $(BINDIR)/bindiff
+canarytoken    : $(BINDIR)/canarytoken
+ssltls         : $(BINDIR)/ssltls
+dnsexfil       : $(BINDIR)/dnsexfil
+antiforensics  : $(BINDIR)/antiforensics
+osinttimeline  : $(BINDIR)/osinttimeline
+
+.PHONY: install
+install: all
+	@for t in $(TARGETS); do \
+		name=$$(basename $$t); \
+		install -m 755 $$t /usr/local/bin/secarch-$$name; \
+		echo "  installed: secarch-$$name"; \
+	done
+	@echo "  Install สำเร็จ!"
+
+.PHONY: uninstall
+uninstall:
+	@for t in $(TARGETS); do \
+		name=$$(basename $$t); \
+		rm -f /usr/local/bin/secarch-$$name; \
+	done
+	@echo "  Uninstall สำเร็จ!"
+
+.PHONY: clean
+clean:
+	rm -rf $(BINDIR)
+	@echo "  Clean สำเร็จ!"
+
+.PHONY: rebuild
+rebuild: clean all
+
+.PHONY: status
+status:
+	@echo "SecArch Build Status ($(words $(TARGETS)) tools):"
+	@for t in $(TARGETS); do \
+		if [ -f $$t ]; then echo "  v $$t"; \
+		else echo "  x $$t"; fi \
+	done
+
+.PHONY: help
+help:
+	@echo ""
+	@echo "  make              build ทุก tools ($(words $(TARGETS)) tools)"
+	@echo "  make install      install ไปที่ /usr/local/bin"
+	@echo "  make uninstall    ลบออกจาก /usr/local/bin"
+	@echo "  make clean        ลบ ./bin/"
+	@echo "  make rebuild      clean + build ใหม่"
+	@echo "  make status       ดูสถานะ build"
+	@echo "  make <toolname>   build แค่ tool เดียว"
+	@echo ""
