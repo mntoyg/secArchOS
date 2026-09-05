@@ -1,0 +1,117 @@
+# AGENTS.md — SecArch
+
+> **ไฟล์นี้คือแหล่งความจริงเดียว (single source of truth) สำหรับ AI coding assistant ทุกตัว**
+> ที่ทำงานในโปรเจกต์นี้ — Claude Code, Cursor, Antigravity, Hermes, Aider, Codex, GitHub Copilot
+>
+> ไฟล์อื่น (`CLAUDE.md`, `.cursorrules`, `CONVENTIONS.md`, `.github/copilot-instructions.md`)
+> เป็นแค่ pointer ที่ชี้กลับมาที่ไฟล์นี้ — **แก้กฎที่นี่ที่เดียว**
+
+---
+
+## 1. โปรเจกต์คืออะไร
+
+**SecArch** = custom security-focused Linux distribution บน Arch Linux (rolling release)
+พร้อมชุด C++17 tools สำหรับ security testing / hardening / การเรียนรู้ (offensive + defensive)
+
+โครงสร้าง (repo root = `secArchOS/`, โปรเจกต์จริงอยู่ใน `secArch/`):
+
+```
+secArchOS/
+├── AGENTS.md            # ← ไฟล์นี้ (กฎกลาง)
+├── .gitignore .gitattributes .*ignore .aiexclude
+├── .vscode/
+└── secArch/
+    ├── Makefile         # build ทุก C++ tool → ./bin/
+    ├── tools/           # security & learning tools (.cpp) + categories/
+    ├── configs/         # hardening configs (pacman/sysctl/sshd/limits/mirrorlist)
+    ├── desktop/         # setup-desktop.sh, create-menu.sh, custom-grub.sh + dotfiles/
+    ├── iso/             # archiso profile + isobuilder.cpp
+    ├── kernel/          # hardened kernel config + patches + kconfgen.cpp
+    ├── repo/            # package repo/builder
+    └── docs/            # roadmap.md, hardening.md, install-guide.md, ...
+```
+
+---
+
+## 2. ขอบเขต & ความปลอดภัย (อ่านก่อนเสมอ)
+
+SecArch มีเครื่องมือ **dual-use** เจตนาคือ **การศึกษา + การทดสอบที่ได้รับอนุญาต** เท่านั้น
+
+**กฎเหล็กสำหรับ AI ทุกตัว:**
+- ✅ เขียน tool ในแนว pentest / CTF / lab / educational ที่ operator รันกับระบบของตัวเองหรือระบบที่มีสิทธิ์
+- ✅ ใส่คำเตือน authorized-use ในทุก tool ที่เป็น offensive (ดูตัวอย่างใน `payloadgen.cpp`, `exploitsugg.cpp`)
+- ❌ **ห้าม** hardcode target จริง, IP/domain ของเหยื่อจริง, หรือ credential จริง
+- ❌ **ห้าม** เขียนโค้ดที่ออกแบบมาเพื่อโจมตีระบบที่ไม่ได้รับอนุญาต, มัลแวร์ที่ทำลายจริง, self-propagation, หรือ detection-evasion เพื่อการโจมตีจริง
+- ❌ **ห้าม** commit secrets (`.env`, `*.pem`, `*.key`) — ถูก ignore ไว้แล้ว อย่า override
+- เครื่องมือควรเป็น **template / reference / trainer / wrapper** ไม่ใช่ weaponized exploit สำเร็จรูป
+
+ถ้า task ไหนสุ่มเสี่ยงเกินกรอบนี้ → หยุดแล้วถามเจ้าของโปรเจกต์ก่อน
+
+---
+
+## 3. กฎการเขียนโค้ด (Coding Conventions)
+
+### C++ tools (`.cpp`)
+- **C++17**, standard library เป็นหลัก (โปรเจกต์ build ด้วย `-std=c++17 -Wall -Wextra -O2`)
+- **ห้ามใส่ comment** — ทั้งโปรเจกต์ rewrite แบบ no-comment (Phase 4) ให้คงสไตล์นี้
+- **UI/ข้อความผู้ใช้เป็นภาษาไทย** (error, help, สถานะ) — technical term/flag เป็นอังกฤษ
+- ใช้ **ANSI color constants** ชุดเดิม:
+  ```cpp
+  const std::string RED="\033[0;31m", GREEN="\033[0;32m", YELLOW="\033[1;33m",
+                    CYAN="\033[0;36m", BOLD="\033[1m", RESET="\033[0m";
+  ```
+- ทุก tool มี **ASCII-art banner** (`print_banner()`), `--help`/`-h`, และ dispatch argv ใน `main()`
+- ใช้ POSIX (`popen`, ฯลฯ) ได้ — tools รันบน Linux/WSL ไม่ต้อง portable ไป Windows
+- รูปแบบ output: `[*]` info (cyan), `[+]` ok (green), `[!]` warn (yellow), `[x]` error (red)
+
+### Bash scripts (`.sh`)
+- `#!/usr/bin/env bash` + `set -euo pipefail`
+- UI ภาษาไทย, helper `log/ok/warn/die` แบบเดียวกับ C++ (`[*]/[+]/[!]/[x]`)
+- script ที่แก้ระบบ: **ต้อง** มี root check + `pacman` (Arch) check, ถามยืนยันก่อนทำ (มี `-y` ข้ามได้), และ **backup ไฟล์ที่แก้** เป็น `.bak.<timestamp>`
+- ต้องผ่าน `bash -n` ก่อน commit
+
+### Configs / dotfiles
+- ไม่มี header comment, เขียนเนื้อ config ตรง ๆ ตามสไตล์ไฟล์เดิมใน `configs/` และ `desktop/dotfiles/`
+
+---
+
+## 4. Build & Test Workflow
+
+```bash
+cd secArch
+make                 # build ทุก tool → ./bin/
+make <target>        # build ตัวเดียว เช่น make netscanner
+```
+
+**ก่อน commit ทุกครั้ง:**
+- C++: syntax-check ก่อน — `g++ -std=c++17 -Wall -Wextra -fsyntax-only <file>.cpp`
+  (บน Windows มี g++ 14.2 ผ่าน msys2 ucrt64 สำหรับ syntax check เท่านั้น — **การ build/link + รันจริงทำบน WSL2/Linux**)
+- Bash: `bash -n <file>.sh` (ถ้ามี `shellcheck` ให้รันด้วย)
+- ถ้าเพิ่ม tool ใหม่: เพิ่ม target ใน `Makefile` ด้วย (ทุก target ใน Makefile ต้องมีไฟล์ source จริง — อย่าปล่อย target ที่ไฟล์หาย เพราะ `make all` จะพัง)
+
+**หมายเหตุสถานะไฟล์ (ปัจจุบัน):** หลายไฟล์เป็น **stub ว่าง 0-byte** — `setup-i3.sh`, `setup-xfce.sh`,
+`install-tools.sh`, `build-iso.sh`, `build-kernel.sh`, `build-pkg.sh`, `tools/categories/*.txt`,
+`toollist.txt`, `iso/packages.x86_64`, `repo/secarch.db` เช็คก่อนแก้ว่าไฟล์มีเนื้อจริงไหม
+
+---
+
+## 5. Git Workflow
+
+- **commit + push หลังจบทุก step** และ repo เป็น **private เสมอ** (repo: `mntoyg/secArchOS`, branch `main`)
+- commit message: subject สั้นเป็น imperative + bullet ราย detail
+- ปิดท้าย commit ทุกตัวด้วย:
+  ```
+  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+  ```
+  (ปรับชื่อ agent ตามตัวที่ทำงานจริง)
+- `.gitattributes` บังคับ **LF** กับ `.sh`/config/`.cpp` — อย่า commit CRLF (shebang จะพังบน Arch)
+- build artifacts (`bin/`, `*.exe`, `*.iso`) และ secrets ถูก gitignore แล้ว — อย่า force add
+
+---
+
+## 6. การทำงานร่วมกันของ AI หลายตัว
+
+- **แก้กฎ/บริบทที่ `AGENTS.md` (ไฟล์นี้) ที่เดียว** ไฟล์ pointer ที่เหลืออย่าใส่กฎซ้ำซ้อน
+- ถ้าค้นพบข้อเท็จจริงใหม่เกี่ยวกับโปรเจกต์ (เช่น convention, gap, decision) ที่ควร share ให้ AI ตัวอื่น → เพิ่มลงไฟล์นี้
+- ทำงานให้จบทีละ step, verify (build/syntax), แล้ว commit+push ก่อนขึ้น step ถัดไป — เพื่อให้ AI ตัวถัดมาเห็น state ล่าสุดจาก git
+- ก่อนแก้ไฟล์ที่ AI ตัวอื่นอาจกำลังแตะ ให้ `git pull` ก่อน
