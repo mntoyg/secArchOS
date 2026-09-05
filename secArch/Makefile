@@ -27,8 +27,17 @@ TARGETS := \
 	$(BINDIR)/antiforensics \
 	$(BINDIR)/osinttimeline
 
+TRAINERS := \
+	$(BINDIR)/seclearn          \
+	$(BINDIR)/passcrack-trainer \
+	$(BINDIR)/relearn           \
+	$(BINDIR)/malware-trainer   \
+	$(BINDIR)/forensics-trainer
+
+ALLBINS := $(TARGETS) $(TRAINERS)
+
 .PHONY: all
-all: $(TARGETS)
+all: $(ALLBINS)
 	@echo ""
 	@echo "  Build สำเร็จทั้งหมด! binaries อยู่ใน ./bin/"
 	@echo ""
@@ -53,6 +62,12 @@ $(BINDIR)/ssltls:         tools/ssltls.cpp          ; @echo "[BUILD] $@..."; $(C
 $(BINDIR)/dnsexfil:       tools/dnsexfil.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/antiforensics:  tools/antiforensics.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/osinttimeline:  tools/osinttimeline.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+
+$(BINDIR)/seclearn:          tools/seclearn.cpp          ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/passcrack-trainer: tools/passcrack-trainer.cpp ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/relearn:           tools/Relearn.cpp           ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/malware-trainer:   tools/malware-trainer.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/forensics-trainer: tools/forensics-trainer.cpp ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 
 .PHONY: install-tools toolscanner build-pkg isobuilder kconfgen thememanager
 .PHONY: passcheck netscanner exploitsugg vpnmanager loganalyzer payloadgen hashcracker
@@ -79,9 +94,17 @@ dnsexfil       : $(BINDIR)/dnsexfil
 antiforensics  : $(BINDIR)/antiforensics
 osinttimeline  : $(BINDIR)/osinttimeline
 
+.PHONY: seclearn passcrack-trainer relearn malware-trainer forensics-trainer trainers
+seclearn          : $(BINDIR)/seclearn
+passcrack-trainer : $(BINDIR)/passcrack-trainer
+relearn           : $(BINDIR)/relearn
+malware-trainer   : $(BINDIR)/malware-trainer
+forensics-trainer : $(BINDIR)/forensics-trainer
+trainers          : $(TRAINERS)
+
 .PHONY: install
 install: all
-	@for t in $(TARGETS); do \
+	@for t in $(ALLBINS); do \
 		name=$$(basename $$t); \
 		install -m 755 $$t /usr/local/bin/secarch-$$name; \
 		echo "  installed: secarch-$$name"; \
@@ -90,7 +113,7 @@ install: all
 
 .PHONY: uninstall
 uninstall:
-	@for t in $(TARGETS); do \
+	@for t in $(ALLBINS); do \
 		name=$$(basename $$t); \
 		rm -f /usr/local/bin/secarch-$$name; \
 	done
@@ -106,8 +129,8 @@ rebuild: clean all
 
 .PHONY: status
 status:
-	@echo "SecArch Build Status ($(words $(TARGETS)) tools):"
-	@for t in $(TARGETS); do \
+	@echo "SecArch Build Status ($(words $(TARGETS)) tools + $(words $(TRAINERS)) trainers):"
+	@for t in $(ALLBINS); do \
 		if [ -f $$t ]; then echo "  v $$t"; \
 		else echo "  x $$t"; fi \
 	done
@@ -115,7 +138,8 @@ status:
 .PHONY: help
 help:
 	@echo ""
-	@echo "  make              build ทุก tools ($(words $(TARGETS)) tools)"
+	@echo "  make              build ทุก tools + trainers ($(words $(TARGETS)) tools, $(words $(TRAINERS)) trainers)"
+	@echo "  make trainers     build เฉพาะ trainer tools (seclearn, malware-trainer, forensics-trainer, ...)"
 	@echo "  make install      install ไปที่ /usr/local/bin"
 	@echo "  make uninstall    ลบออกจาก /usr/local/bin"
 	@echo "  make clean        ลบ ./bin/"
