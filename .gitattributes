@@ -1,0 +1,23 @@
+* text=auto
+
+# Scripts and Linux config must keep LF (CRLF breaks shebang/parsing on Arch)
+*.sh        text eol=lf
+*.bash      text eol=lf
+*.conf      text eol=lf
+*.patch     text eol=lf
+*.txt       text eol=lf
+*.cpp       text eol=lf
+*.h         text eol=lf
+Makefile    text eol=lf
+profiledef.sh text eol=lf
+packages.x86_64 text eol=lf
+.zshrc      text eol=lf
+.bashrc     text eol=lf
+.vimrc      text eol=lf
+.tmux.conf  text eol=lf
+
+# Binaries
+*.exe   binary
+*.db    binary
+*.iso   binary
+*.img   binary
