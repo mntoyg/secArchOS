@@ -1,0 +1,88 @@
+# SecArch archiso package list (x86_64)
+# NOTE: isobuilder --prepare สามารถ regenerate ไฟล์นี้ได้ (base set)
+
+# --- base system ---
+base
+base-devel
+linux
+linux-firmware
+linux-headers
+mkinitcpio
+mkinitcpio-archiso
+
+# --- boot / init ---
+grub
+efibootmgr
+syslinux
+plymouth
+
+# --- network ---
+networkmanager
+network-manager-applet
+openvpn
+wireless_tools
+wpa_supplicant
+iw
+
+# --- desktop (XFCE + LightDM) ---
+xorg-server
+xorg-xinit
+xfce4
+xfce4-goodies
+lightdm
+lightdm-gtk-greeter
+arc-gtk-theme
+papirus-icon-theme
+ttf-dejavu
+ttf-jetbrains-mono
+
+# --- shell / cli utils ---
+zsh
+tmux
+vim
+neovim
+git
+curl
+wget
+htop
+ripgrep
+fd
+bat
+neofetch
+
+# --- recon ---
+nmap
+masscan
+whois
+arp-scan
+
+# --- web ---
+sqlmap
+nikto
+gobuster
+
+# --- exploitation ---
+metasploit
+
+# --- wireless ---
+aircrack-ng
+kismet
+
+# --- password ---
+hashcat
+john
+hydra
+
+# --- forensics ---
+binwalk
+foremost
+sleuthkit
+exiftool
+
+# --- reverse engineering ---
+radare2
+gdb
+
+# --- crypto ---
+openssl
+gnupg

@@ -1,0 +1,9 @@
+# web — Web Application Testing
+burpsuite
+sqlmap
+nikto
+gobuster
+ffuf
+wfuzz
+dirb
+whatweb
