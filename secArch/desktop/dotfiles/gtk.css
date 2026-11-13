@@ -1,0 +1,18 @@
+* {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+}
+
+terminal-screen,
+vte-terminal {
+    padding: 6px;
+}
+
+scrollbar slider {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 4px;
+}
+
+tooltip {
+    border-radius: 4px;
+}

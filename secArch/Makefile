@@ -137,7 +137,7 @@ status:
 
 CPP_SRCS := $(wildcard tools/*.cpp iso/*.cpp kernel/*.cpp repo/*.cpp desktop/*.cpp)
 SH_SRCS  := $(wildcard tools/*.sh iso/*.sh kernel/*.sh repo/*.sh desktop/*.sh)
-STRICT   ?= 0
+STRICT   ?= 1
 
 .PHONY: check check-cpp check-sh check-stubs
 check: check-cpp check-sh check-stubs
@@ -175,7 +175,7 @@ check-stubs:
 		if [ "$(STRICT)" = "1" ]; then \
 			printf '\033[0;31m[x]\033[0m พบไฟล์ว่าง (STRICT=1)\n'; exit 1; \
 		fi; \
-		printf '\033[1;33m[!]\033[0m พบไฟล์ว่าง (เตือนเท่านั้น — ใช้ STRICT=1 เพื่อให้ fail)\n'; \
+		printf '\033[1;33m[!]\033[0m พบไฟล์ว่าง (เตือนเท่านั้น เพราะ STRICT=0)\n'; \
 	fi
 
 .PHONY: help
@@ -188,6 +188,6 @@ help:
 	@echo "  make clean        ลบ ./bin/"
 	@echo "  make rebuild      clean + build ใหม่"
 	@echo "  make status       ดูสถานะ build"
-	@echo "  make check        syntax check (.cpp, .sh) + ตรวจไฟล์ว่าง (STRICT=1 ให้ fail เมื่อพบ stub)"
+	@echo "  make check        syntax check (.cpp, .sh) + ตรวจไฟล์ว่าง (fail เมื่อพบ stub, STRICT=0 เพื่อเตือนเฉยๆ)"
 	@echo "  make <toolname>   build แค่ tool เดียว"
 	@echo ""

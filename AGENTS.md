@@ -89,9 +89,9 @@ make <target>        # build ตัวเดียว เช่น make netscann
 - Bash: `bash -n <file>.sh` (ถ้ามี `shellcheck` ให้รันด้วย)
 - ถ้าเพิ่ม tool ใหม่: เพิ่ม target ใน `Makefile` ด้วย (ทุก target ใน Makefile ต้องมีไฟล์ source จริง — อย่าปล่อย target ที่ไฟล์หาย เพราะ `make all` จะพัง)
 
-**หมายเหตุสถานะไฟล์ (ปัจจุบัน):** หลายไฟล์เป็น **stub ว่าง 0-byte** — `setup-i3.sh`, `setup-xfce.sh`,
-`install-tools.sh`, `build-iso.sh`, `build-kernel.sh`, `build-pkg.sh`, `tools/categories/*.txt`,
-`toollist.txt`, `iso/packages.x86_64`, `repo/secarch.db` เช็คก่อนแก้ว่าไฟล์มีเนื้อจริงไหม
+**ตรวจก่อน commit:** `make check` (ใน `secArch/`) ทำ syntax check ทุก `.cpp`, `bash -n` ทุก `.sh` และตรวจไฟล์ว่าง 0-byte
+ซึ่ง **fail เมื่อพบ stub** (ใช้ `STRICT=0` เพื่อเตือนเฉยๆ) — ห้าม commit ไฟล์ว่าง ไฟล์ที่เกิดจากการ generate
+(`kernel/config-secarch`, `iso/profiledef.sh`, `repo/*.db`) ไม่ถูก track จนกว่าจะมีเนื้อหาจริง
 
 ---
 

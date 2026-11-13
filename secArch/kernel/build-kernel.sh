@@ -16,5 +16,4 @@ log "generate hardened config (kernel/config-secarch)..."; "$BIN" --generate
 
 printf '%s[!]%s ขั้นตอน compile kernel จริงต้องมี kernel source + เวลานาน\n' "$YELLOW" "$RESET"
 printf '    แนะนำ: ใช้ config ที่ generate ไว้กับ PKGBUILD ของ linux (makepkg -s)\n'
-printf '    patches อยู่ที่: %s/patches/\n' "$SCRIPT_DIR"
 printf '%s[+]%s config พร้อมใช้แล้ว\n' "$GREEN" "$RESET"

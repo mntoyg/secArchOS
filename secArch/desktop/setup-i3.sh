@@ -107,7 +107,7 @@ deploy_dotfiles() {
     log "ติดตั้ง shell dotfiles..."
     for home in /etc/skel /root; do
         for df in "$DOTFILES_DIR"/.[!.]*; do
-            [ -e "$df" ] || continue
+            { [ -f "$df" ] && [ -s "$df" ]; } || continue
             local base; base="$(basename "$df")"
             [ "$base" = "gtk.css" ] && continue
             [ -e "$home/$base" ] && cp -a "$home/$base" "$home/$base.bak.$(date +%s)"

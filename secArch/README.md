@@ -28,7 +28,7 @@ secArch/
 ├── configs/              # system hardening configs (pacman, sysctl, sshd, ...)
 ├── desktop/              # desktop setup scripts + dotfiles
 ├── iso/                  # live ISO builder (archiso profile)
-├── kernel/              # hardened kernel config + patches
+├── kernel/              # hardened kernel config generator (kconfgen)
 ├── repo/                 # package repository / builder
 └── docs/                 # เอกสารโปรเจกต์
 ```

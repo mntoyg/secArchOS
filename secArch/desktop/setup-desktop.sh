@@ -75,7 +75,7 @@ deploy_dotfiles() {
     for home in "${targets[@]}"; do
         mkdir -p "$home"
         for df in "$DOTFILES_DIR"/.[!.]* "$DOTFILES_DIR"/*; do
-            [ -e "$df" ] || continue
+            { [ -f "$df" ] && [ -s "$df" ]; } || continue
             local base; base="$(basename "$df")"
             [ "$base" = "gtk.css" ] && continue
             if [ -e "$home/$base" ]; then
@@ -84,7 +84,7 @@ deploy_dotfiles() {
             cp -a "$df" "$home/$base"
         done
     done
-    if [ -f "$DOTFILES_DIR/gtk.css" ]; then
+    if [ -s "$DOTFILES_DIR/gtk.css" ]; then
         for home in "${targets[@]}"; do
             mkdir -p "$home/.config/gtk-3.0"
             cp -a "$DOTFILES_DIR/gtk.css" "$home/.config/gtk-3.0/gtk.css"
