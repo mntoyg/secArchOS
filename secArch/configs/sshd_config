@@ -1,15 +1,14 @@
 Port 22
 AddressFamily inet
-ListenAddress 0.0.0.0
 PermitRootLogin no
 MaxAuthTries 3
 MaxSessions 5
 PubkeyAuthentication yes
 AuthorizedKeysFile .ssh/authorized_keys
-PasswordAuthentication yes
+PasswordAuthentication no
 PermitEmptyPasswords no
-ChallengeResponseAuthentication no
 KbdInteractiveAuthentication no
+UsePAM yes
 X11Forwarding no
 AllowAgentForwarding no
 AllowTcpForwarding no
@@ -27,8 +26,7 @@ KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-grou
 SyslogFacility AUTH
 LogLevel VERBOSE
 PrintMotd no
-PrintLastLog yes
 TCPKeepAlive yes
-Compression delayed
+Compression no
 UseDNS no
 Banner /etc/ssh/banner
