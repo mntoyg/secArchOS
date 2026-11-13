@@ -13,7 +13,7 @@
 - เลือก C++17 เป็นภาษาหลัก, Bash สำหรับ orchestration, Makefile เป็น build system
 - ยืนยันโครงสร้างโฟลเดอร์ (tools/, configs/, desktop/, iso/, kernel/, repo/, docs/)
 
-**Output:** โครงสร้างโปรเจกต์พร้อม, `Makefile`, `install.sh`, `README.md`
+**Output:** โครงสร้างโปรเจกต์พร้อม, `Makefile`, `README.md` (`install.sh` ที่วางแผนไว้ไม่เคยถูกสร้าง หน้าที่นี้ย้ายไป `desktop/*.sh` และ `configs/harden.sh`)
 
 ---
 
@@ -167,27 +167,47 @@
 
 ---
 
+## Phase 13 — Make it real and verifiable
+
+**เป้าหมาย:** ทำให้ pipeline (configs → package → ISO) ใช้งานได้จริงและตรวจสอบได้ ก่อนเพิ่ม tool ใหม่
+
+- 13.1 `make check` — syntax check ทุก `.cpp`/`.sh`/PKGBUILD + ตรวจไฟล์ว่าง 0-byte
+- 13.1b sync แก้ compile ของ `passcheck`, `vpnmanager`, `kconfgen` ที่ค้างอยู่แค่ใน WSL กลับเข้า repo
+- 13.2 แก้ `configs/pacman.conf` ที่ parse ไม่ได้ และปรับ `sshd_config` (ตรวจด้วย `pacman-conf`/`sshd -t` ใน container Arch)
+- 13.3 จัดการไฟล์ 0-byte ทั้ง 19 ไฟล์ (เพิ่ม MIT LICENSE, เติม dotfiles/docs, ลบไฟล์ที่ generate ได้) และทำ `check-stubs` แบบ strict
+- 13.4 `configs/harden.sh` deploy sysctl/limits/sshd พร้อม backup, rollback และกันล็อกตัวเองออกจาก ssh
+- 13.5 แก้ `build-pkg` และเพิ่ม `PKGBUILD` ของ `secarch-tools` (build, repo-add, `pacman -S` ผ่านจริง)
+- 13.6 rework `isobuilder` ให้ใช้ archiso releng เป็นฐาน, ไม่เขียนทับ package list, `--flash` ปลอดภัย; `mkarchiso` ได้ ISO 2.0 GB
+- 13.7 `tools/toollist.txt` เป็นแหล่งเดียวของรายการ package (ฝังเข้า `install-tools`/`toolscanner` ตอน build)
+- 13.8 ลบ comment 90 จุด, ปรับ log prefix, เปลี่ยน `Relearn.cpp` เป็น `relearn.cpp`, เพิ่ม `--help` ให้ trainer ทุกตัว
+- 13.9 sync เอกสาร (ไฟล์นี้, ARCHITECTURE, CHANGELOG, hardening, AGENTS.md)
+
+**ทิศทางที่ตกลง:** ไม่ดูแล custom kernel/patches เอง ใช้ `linux-hardened` (ยังไม่ได้สลับใน ISO)
+
+---
+
 ## สถานะปัจจุบัน (Current State)
 
 | ด้าน | สถานะ |
 |------|-------|
-| C++ Tools (20 ตัว) | ✅ build สำเร็จบน WSL |
-| Trainer Tools (5 ตัว) | ✅ build และทดสอบผ่าน |
-| Configs/Dotfiles | ✅ เขียนเสร็จ |
-| Desktop Scripts | ⏳ เขียนเสร็จ ยังไม่ทดสอบจริง |
-| Arch Linux จริง | ❌ ยังไม่เคยติดตั้ง |
-| Live ISO | ❌ ยังไม่เคย build |
-| GitHub | ❌ ยังไม่ได้ push |
+| C++ Tools (20) + Trainers (5) | ✅ build และตอบ `--help` ครบบน Ubuntu 24.04 และ Arch (gcc 16) |
+| `make check` | ✅ ผ่านบน WSL |
+| Configs / harden.sh | ✅ ตรวจใน container Arch (ยังไม่ทดสอบบน Arch ที่มี systemd) |
+| Package repo (`secarch-tools`) | ✅ build + `pacman -S` จาก repo ท้องถิ่นผ่าน (ยังไม่ทดสอบ `--sign`) |
+| Live ISO | ⏳ build ได้ (2.0 GB) แต่ **ยังไม่เคย boot** และ boot เข้า CLI |
+| Desktop Scripts | ⏳ `bash -n` ผ่าน ยังไม่ทดสอบจริงบน Arch |
+| Arch Linux จริง / VM | ❌ ยังไม่เคยติดตั้งเพื่อทดสอบ |
+| `toollist.txt` | ⚠️ 22 จาก 71 package ไม่อยู่ใน repo ทางการ และบางชื่อไม่ใช่ package จริง |
+| GitHub | ✅ private repo `mntoyg/secArchOS` (branch `main`) |
 
-**Environment ที่ใช้พัฒนา:** WSL2 (Ubuntu 24.04) บน Windows — ใช้สำหรับ develop/compile เท่านั้น
+**Environment ที่ใช้พัฒนา:** Windows + WSL2 (Ubuntu 24.04) สำหรับ compile/`make check` และ Docker (`archlinux`) สำหรับทดสอบ script ระดับระบบและ `mkarchiso`
 
 ---
 
 ## Next Milestones
 
-1. ติดตั้ง Arch Linux บน VirtualBox หรือเครื่องจริง
-2. รัน `install.sh` บน Arch จริง เพื่อ setup base system
-3. รัน `setup-desktop.sh` → `create-menu.sh` → `custom-grub.sh`
-4. Build live ISO ด้วย `isobuilder --build`
-5. Flash ลง USB และทดสอบ boot จริง
-6. Push โปรเจกต์ขึ้น GitHub
+1. **Phase 14 gate:** boot ISO ใน QEMU/VM, ทดสอบ `desktop/*.sh` และ `harden.sh` บน Arch ที่มี systemd จริง
+2. สลับ kernel ใน ISO เป็น `linux-hardened` และตั้ง `graphical.target` + autologin ถ้าต้องการ desktop ทันที
+3. แก้รายการ `tools/toollist.txt`: ชื่อ package ที่ผิด และตัดสินใจนโยบาย BlackArch (รวม/แยก)
+4. ทดสอบ `build-pkg --sign` พร้อม keyring ของโปรเจกต์ (`secarch-keyring`)
+5. เพิ่ม CI (รัน `make check` อัตโนมัติ)

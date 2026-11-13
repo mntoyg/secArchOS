@@ -23,11 +23,11 @@ secArchOS/
 └── secArch/
     ├── Makefile         # build ทุก C++ tool → ./bin/
     ├── tools/           # security & learning tools (.cpp) + toollist.txt (รายชื่อ package แหล่งเดียว)
-    ├── configs/         # hardening configs (pacman/sysctl/sshd/limits/mirrorlist)
+    ├── configs/         # hardening configs + harden.sh (deploy เข้าระบบ) + pacman.d/ (repo เสริม)
     ├── desktop/         # setup-desktop.sh, create-menu.sh, custom-grub.sh + dotfiles/
-    ├── iso/             # archiso profile + isobuilder.cpp
-    ├── kernel/          # hardened kernel config + patches + kconfgen.cpp
-    ├── repo/            # package repo/builder
+    ├── iso/             # isobuilder.cpp (ใช้ archiso releng เป็นฐาน) + packages.x86_64 + airootfs/ overlay
+    ├── kernel/          # kconfgen.cpp (เพื่อการศึกษา) — ทิศทาง: ใช้ linux-hardened ไม่ดูแล kernel/patches เอง
+    ├── repo/            # build-pkg.cpp + PKGBUILDs/<pkg>/PKGBUILD (ปัจจุบัน: secarch-tools)
     └── docs/            # roadmap.md, hardening.md, install-guide.md, ...
 ```
 
@@ -118,3 +118,14 @@ make <target>        # build ตัวเดียว เช่น make netscann
 - ถ้าค้นพบข้อเท็จจริงใหม่เกี่ยวกับโปรเจกต์ (เช่น convention, gap, decision) ที่ควร share ให้ AI ตัวอื่น → เพิ่มลงไฟล์นี้
 - ทำงานให้จบทีละ step, verify (build/syntax), แล้ว commit+push ก่อนขึ้น step ถัดไป — เพื่อให้ AI ตัวถัดมาเห็น state ล่าสุดจาก git
 - ก่อนแก้ไฟล์ที่ AI ตัวอื่นอาจกำลังแตะ ให้ `git pull` ก่อน
+
+### ข้อเท็จจริงที่ค้นพบระหว่างทำงาน (Phase 13)
+
+- ทดสอบ script ระดับระบบ (pacman, sshd, makepkg, mkarchiso) ใน container `archlinux` — ต้อง `pacman -Syu` ก่อนเสมอ
+  เพราะ image เก่ากว่า repo (การ `-Sy` อย่างเดียวทำให้ dependency พัง); `mkarchiso` ต้องใช้ `docker run --privileged`
+- `makepkg` และ `build-pkg` ห้ามรันด้วย root; ISO build (`isobuilder --build`) ต้องใช้ root
+- บน Windows `core.autocrlf=true` ทำให้ไฟล์ใน working copy เป็น CRLF และขึ้น warning ตอน commit — ไม่เป็นปัญหา
+  เพราะ blob ใน repo เป็น LF ตาม `.gitattributes` (ตรวจด้วย `git show HEAD:<file>`)
+- เครื่องมือที่รัน shell บางตัวแปลง `\` ใน heredoc ผิด — เขียนไฟล์ด้วย editor tool แทน heredoc เมื่อมี backslash
+- package ใน ISO ต้องมีอยู่จริงใน repo ของ Arch (เช่น `neofetch`, `arc-gtk-theme` ถูกถอดไปแล้ว) — ตรวจด้วย `pacman -Si` ก่อนเพิ่ม
+- ทิศทางเรื่อง kernel: ใช้ `linux-hardened` ไม่ดูแล custom kernel/patches เอง

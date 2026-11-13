@@ -82,6 +82,7 @@ trainer สร้างแยกได้ด้วย `make trainers`
 cd secArch
 make          # build ทุก tool ไปที่ ./bin/
 make netscanner   # build เฉพาะบางตัว
+make check    # syntax check .cpp/.sh + ตรวจไฟล์ว่าง ก่อน commit
 ```
 
 binaries ทั้งหมดจะอยู่ใน `./bin/`

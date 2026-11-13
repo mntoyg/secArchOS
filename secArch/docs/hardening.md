@@ -2,11 +2,32 @@
 
 คู่มือการทำ hardening ระบบสำหรับ SecArch โดยใช้ configs และ tools ที่มีอยู่ในโปรเจกต์
 
+## วิธีที่แนะนำ: `harden.sh`
+
+deploy sysctl, limits และ sshd ทั้งหมดในครั้งเดียว (ถามยืนยัน, backup ไฟล์เดิมเป็น `.bak.<timestamp>`)
+
+```bash
+sudo ./configs/harden.sh --dry-run
+sudo ./configs/harden.sh
+sudo ./configs/harden.sh --pacman
+```
+
+- `--pacman` แทนที่ `/etc/pacman.conf` ด้วย `configs/pacman.conf` (ปิดไว้เป็นค่าเริ่มต้น)
+- `--no-ssh` ข้ามส่วน sshd
+- ถ้ายังไม่มี `authorized_keys` ของผู้ใช้ใน `/home` จะคง `PasswordAuthentication yes` ไว้ก่อนเพื่อไม่ให้ล็อกตัวเองออก เพิ่ม key แล้วรันใหม่เพื่อปิด password login
+- ถ้าติดตั้งแพ็กเกจ `secarch-tools` แล้วเรียกได้ด้วย `sudo secarch-harden`
+
+ส่วนด้านล่างอธิบายว่าแต่ละส่วนทำอะไร และวิธี apply เองแบบ manual
+
 ---
 
 ## Kernel Hardening
 
-ใช้ `kconfgen` เพื่อ generate และ apply hardened kernel config
+> **ทิศทางของโปรเจกต์:** ไม่ดูแล custom kernel เอง แนะนำใช้ package `linux-hardened` ของ Arch ร่วมกับ sysctl ด้านล่าง
+> `kconfgen` เป็นเครื่องมือเพื่อการศึกษา (generate/เทียบ config) ไม่ใช่ขั้นตอนที่จำเป็น และ ISO ปัจจุบันยังใช้ `linux` ปกติ
+> หมายเหตุ: `CONFIG_DEVKMEM` ถูกลบออกจาก kernel ตั้งแต่ 5.13 แล้ว
+
+ใช้ `kconfgen` เพื่อ generate และเทียบ hardened kernel config
 
 ```bash
 ./bin/kconfgen --show
@@ -39,12 +60,15 @@ sudo ./bin/kconfgen --apply
 
 ## Sysctl Hardening
 
-Apply ด้วย config ที่มีอยู่ใน `configs/sysctl.conf`
+Apply ด้วย config ที่มีอยู่ใน `configs/sysctl.conf` (หรือใช้ `harden.sh`)
 
 ```bash
 sudo cp configs/sysctl.conf /etc/sysctl.d/99-secarch.conf
 sudo sysctl -p /etc/sysctl.d/99-secarch.conf
 ```
+
+ข้อควรระวัง: `net.ipv4.ip_forward = 0` จะทำให้ Docker หรือการทำ routing/NAT ในเครื่องใช้ไม่ได้
+และ `kernel.perf_event_paranoid = 3` ใช้ได้เฉพาะ kernel ที่มี patch ของ Debian/hardened (ค่าที่ไม่รองรับจะถูกเตือนตอน apply)
 
 ### สิ่งที่ sysctl ทำ
 
@@ -72,17 +96,20 @@ sudo sysctl -p /etc/sysctl.d/99-secarch.conf
 
 ## SSH Hardening
 
-Apply ด้วย config ที่มีอยู่ใน `configs/sshd_config`
+Apply ด้วย config ที่มีอยู่ใน `configs/sshd_config` (หรือใช้ `harden.sh`) โดยติดตั้งเป็น drop-in ไม่ทับ `/etc/ssh/sshd_config`
 
 ```bash
-sudo cp configs/sshd_config /etc/ssh/sshd_config
+sudo install -m 644 configs/sshd_config /etc/ssh/sshd_config.d/00-secarch.conf
+sudo install -m 644 configs/ssh_banner /etc/ssh/banner
 sudo sshd -t
-sudo systemctl restart sshd
+sudo systemctl reload sshd
 ```
+
+**ก่อนปิด password login:** ต้องมี public key ใน `~/.ssh/authorized_keys` ของผู้ใช้ก่อน เพราะ config นี้ตั้ง `PasswordAuthentication no`
 
 ### สิ่งที่ sshd_config ทำ
 
-- ปิด root login (`PermitRootLogin no`)
+- ปิด root login (`PermitRootLogin no`) และปิด password login (`PasswordAuthentication no`)
 - จำกัด auth tries เป็น 3 ครั้ง (`MaxAuthTries 3`)
 - ปิด X11/agent/TCP forwarding
 - ใช้ strong ciphers เท่านั้น (AES-GCM, ChaCha20-Poly1305)
@@ -97,7 +124,7 @@ sudo systemctl restart sshd
 Apply ด้วย `configs/limits.conf`
 
 ```bash
-sudo cp configs/limits.conf /etc/security/limits.conf
+sudo install -m 644 configs/limits.conf /etc/security/limits.d/99-secarch.conf
 ```
 
 ### สิ่งที่ทำ
@@ -211,11 +238,10 @@ sudo nft list ruleset
 
 ## Hardening Checklist
 
-- [ ] Apply `configs/sysctl.conf`
-- [ ] Apply `configs/sshd_config`
-- [ ] Apply `configs/limits.conf`
-- [ ] Apply `configs/pacman.conf` (BlackArch repo + SigLevel)
-- [ ] Generate และ apply hardened kernel config ด้วย `kconfgen`
+- [ ] รัน `configs/harden.sh` (sysctl, limits, sshd) หรือ apply แต่ละไฟล์เอง
+- [ ] เพิ่ม public key ให้ผู้ใช้ แล้วรัน `harden.sh` ซ้ำเพื่อปิด password login
+- [ ] Apply `configs/pacman.conf` ด้วย `harden.sh --pacman` (SigLevel; BlackArch เพิ่มเองผ่าน `configs/pacman.d/blackarch.conf` ถ้าต้องการ)
+- [ ] ใช้ kernel `linux-hardened` (หรือศึกษา config ด้วย `kconfgen`)
 - [ ] ติดตั้งและตั้งค่า nftables firewall
 - [ ] ติดตั้งและเปิด AppArmor
 - [ ] ตั้งค่า fail2ban สำหรับ SSH brute force protection
