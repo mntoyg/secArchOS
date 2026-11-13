@@ -135,6 +135,49 @@ status:
 		else echo "  x $$t"; fi \
 	done
 
+CPP_SRCS := $(wildcard tools/*.cpp iso/*.cpp kernel/*.cpp repo/*.cpp desktop/*.cpp)
+SH_SRCS  := $(wildcard tools/*.sh iso/*.sh kernel/*.sh repo/*.sh desktop/*.sh)
+STRICT   ?= 0
+
+.PHONY: check check-cpp check-sh check-stubs
+check: check-cpp check-sh check-stubs
+	@printf '\033[0;32m[+]\033[0m make check เสร็จสิ้น\n'
+
+check-cpp:
+	@printf '\033[0;36m[*]\033[0m syntax check: %s ไฟล์ .cpp\n' "$(words $(CPP_SRCS))"
+	@fail=0; for f in $(CPP_SRCS); do \
+		if $(CXX) -std=c++17 -Wall -Wextra -fsyntax-only $$f; then \
+			printf '  \033[0;32m[+]\033[0m %s\n' "$$f"; \
+		else \
+			printf '  \033[0;31m[x]\033[0m %s\n' "$$f"; fail=$$((fail+1)); \
+		fi; \
+	done; \
+	if [ $$fail -ne 0 ]; then printf '\033[0;31m[x]\033[0m .cpp ไม่ผ่าน %s ไฟล์\n' "$$fail"; exit 1; fi
+
+check-sh:
+	@printf '\033[0;36m[*]\033[0m bash -n: %s ไฟล์ .sh\n' "$(words $(SH_SRCS))"
+	@fail=0; for f in $(SH_SRCS); do \
+		if bash -n $$f; then \
+			printf '  \033[0;32m[+]\033[0m %s\n' "$$f"; \
+		else \
+			printf '  \033[0;31m[x]\033[0m %s\n' "$$f"; fail=$$((fail+1)); \
+		fi; \
+	done; \
+	if [ $$fail -ne 0 ]; then printf '\033[0;31m[x]\033[0m .sh ไม่ผ่าน %s ไฟล์\n' "$$fail"; exit 1; fi
+
+check-stubs:
+	@printf '\033[0;36m[*]\033[0m ตรวจไฟล์ว่าง 0-byte\n'
+	@stubs=$$(find . -type f -empty -not -path './bin/*' -not -path './.git/*' | sort); \
+	if [ -z "$$stubs" ]; then \
+		printf '\033[0;32m[+]\033[0m ไม่พบไฟล์ว่าง\n'; \
+	else \
+		for s in $$stubs; do printf '  \033[1;33m[!]\033[0m stub: %s\n' "$$s"; done; \
+		if [ "$(STRICT)" = "1" ]; then \
+			printf '\033[0;31m[x]\033[0m พบไฟล์ว่าง (STRICT=1)\n'; exit 1; \
+		fi; \
+		printf '\033[1;33m[!]\033[0m พบไฟล์ว่าง (เตือนเท่านั้น — ใช้ STRICT=1 เพื่อให้ fail)\n'; \
+	fi
+
 .PHONY: help
 help:
 	@echo ""
@@ -145,5 +188,6 @@ help:
 	@echo "  make clean        ลบ ./bin/"
 	@echo "  make rebuild      clean + build ใหม่"
 	@echo "  make status       ดูสถานะ build"
+	@echo "  make check        syntax check (.cpp, .sh) + ตรวจไฟล์ว่าง (STRICT=1 ให้ fail เมื่อพบ stub)"
 	@echo "  make <toolname>   build แค่ tool เดียว"
 	@echo ""
