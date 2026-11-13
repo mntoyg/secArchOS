@@ -365,6 +365,12 @@ void run_quiz() {
 }
 
 int main(int argc, char* argv[]) {
+    if (argc > 1) {
+        std::string a = argv[1];
+        if (a == "--help" || a == "-h") {
+            print_banner(); print_help(); return 0;
+        }
+    }
     print_banner();
     print_help();
 

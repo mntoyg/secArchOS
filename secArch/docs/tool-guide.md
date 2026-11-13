@@ -50,7 +50,7 @@ trainer ใช้ข้อมูลสังเคราะห์ล้วน �
 |------|--------|
 | `seclearn` | สอนแนวคิด exploit framework |
 | `passcrack-trainer` | สอน hashing, salting, rainbow tables |
-| `relearn` | สอน reverse engineering (source: `tools/Relearn.cpp`) |
+| `relearn` | สอน reverse engineering (source: `tools/relearn.cpp`) |
 | `malware-trainer` | Malware Research Lab: สอนการวิเคราะห์ด้วย sample สังเคราะห์ |
 | `forensics-trainer` | DFIR Lab: สอน digital forensics และ incident response |
 

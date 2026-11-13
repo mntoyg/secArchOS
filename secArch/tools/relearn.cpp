@@ -521,7 +521,13 @@ void run_quiz() {
     std::cout << BOLD << "  คะแนน: " << sc << score << "/" << qs.size() << RESET << "\n\n";
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    if (argc > 1) {
+        std::string a = argv[1];
+        if (a == "--help" || a == "-h") {
+            print_banner(); print_help(); return 0;
+        }
+    }
     print_banner();
     print_help();
 

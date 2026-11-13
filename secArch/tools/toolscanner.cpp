@@ -15,7 +15,6 @@
 
 namespace fs = std::filesystem;
 
-// ── ANSI Colors ───────────────────────────────────────────────────────────────
 const std::string RED    = "\033[0;31m";
 const std::string GREEN  = "\033[0;32m";
 const std::string YELLOW = "\033[1;33m";
@@ -23,7 +22,6 @@ const std::string CYAN   = "\033[0;36m";
 const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
-// ── Tool categories ───────────────────────────────────────────────────────────
 const std::vector<std::pair<std::string, std::string>> TOOL_LIST = {
 #include "toollist.inc"
 };
@@ -36,7 +34,6 @@ std::map<std::string, std::vector<std::string>> build_categories() {
 
 const std::map<std::string, std::vector<std::string>> TOOLS = build_categories();
 
-// ── Struct เก็บผลสแกน ─────────────────────────────────────────────────────────
 struct ToolStatus {
     std::string name;
     std::string category;
@@ -45,9 +42,8 @@ struct ToolStatus {
     std::string path;
 };
 
-// ── Helper functions ──────────────────────────────────────────────────────────
 void log_info(const std::string& msg) {
-    std::cout << GREEN << "[+] " << RESET << msg << "\n";
+    std::cout << CYAN << "[*] " << RESET << msg << "\n";
 }
 
 void log_warn(const std::string& msg) {
@@ -55,7 +51,7 @@ void log_warn(const std::string& msg) {
 }
 
 void log_err(const std::string& msg) {
-    std::cerr << RED << "[✗] " << RESET << msg << "\n";
+    std::cerr << RED << "[x] " << RESET << msg << "\n";
 }
 
 void log_section(const std::string& msg) {
@@ -90,7 +86,6 @@ void print_help(const std::string& prog) {
               << "  ./toolscanner --report\n\n";
 }
 
-// ── รัน command แล้วรับ output กลับมา ─────────────────────────────────────────
 std::string exec(const std::string& cmd) {
     std::array<char, 256> buffer;
     std::string result;
@@ -101,46 +96,39 @@ std::string exec(const std::string& cmd) {
     while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr) {
         result += buffer.data();
     }
-    // ตัด newline ท้าย
+
     if (!result.empty() && result.back() == '\n')
         result.pop_back();
     return result;
 }
 
-// ── หา path ของ tool ──────────────────────────────────────────────────────────
 std::string find_path(const std::string& tool) {
     return exec("which " + tool);
 }
 
-// ── ดึง version ของ tool ──────────────────────────────────────────────────────
 std::string get_version(const std::string& tool) {
-    // ลอง --version ก่อน
+
     std::string ver = exec(tool + " --version 2>&1 | head -1");
     if (!ver.empty()) return ver.substr(0, 40);
 
-    // ลอง -V
     ver = exec(tool + " -V 2>&1 | head -1");
     if (!ver.empty()) return ver.substr(0, 40);
 
-    // ลอง pacman
     ver = exec("pacman -Qi " + tool + " 2>/dev/null | grep Version | awk '{print $3}'");
     if (!ver.empty()) return ver;
 
     return "unknown";
 }
 
-// ── เช็คว่า tool ติดตั้งแล้วไหม ──────────────────────────────────────────────
 bool check_installed(const std::string& tool) {
-    // เช็คจาก which ก่อน
+
     std::string path = exec("which " + tool);
     if (!path.empty()) return true;
 
-    // เช็คจาก pacman
     int ret = std::system(("pacman -Qi " + tool + " > /dev/null 2>&1").c_str());
     return (ret == 0);
 }
 
-// ── สแกน tools ทั้งหมด ────────────────────────────────────────────────────────
 std::vector<ToolStatus> scan_all() {
     std::vector<ToolStatus> results;
 
@@ -164,7 +152,6 @@ std::vector<ToolStatus> scan_all() {
     return results;
 }
 
-// ── สแกนเฉพาะ category ───────────────────────────────────────────────────────
 std::vector<ToolStatus> scan_category(const std::string& category) {
     std::vector<ToolStatus> results;
 
@@ -192,7 +179,6 @@ std::vector<ToolStatus> scan_category(const std::string& category) {
     return results;
 }
 
-// ── แสดงผลสแกน ────────────────────────────────────────────────────────────────
 void print_results(const std::vector<ToolStatus>& results, bool missing_only = false) {
     std::string current_cat;
     int installed = 0, total = 0;
@@ -200,7 +186,6 @@ void print_results(const std::vector<ToolStatus>& results, bool missing_only = f
     for (const auto& ts : results) {
         if (missing_only && ts.installed) continue;
 
-        // แสดง category header
         if (ts.category != current_cat) {
             current_cat = ts.category;
             std::cout << "\n" << BOLD << CYAN
@@ -208,7 +193,6 @@ void print_results(const std::vector<ToolStatus>& results, bool missing_only = f
                       << RESET << "\n";
         }
 
-        // แสดงสถานะ tool
         if (ts.installed) {
             std::cout << "    " << GREEN << "✓ " << RESET
                       << std::left << std::setw(20) << ts.name
@@ -221,7 +205,6 @@ void print_results(const std::vector<ToolStatus>& results, bool missing_only = f
         total++;
     }
 
-    // สรุป
     std::cout << "\n" << BOLD
               << "  ════════════════════════════════\n"
               << "  ติดตั้งแล้ว  : " << GREEN << installed << RESET << " / " << total << "\n"
@@ -229,9 +212,8 @@ void print_results(const std::vector<ToolStatus>& results, bool missing_only = f
               << "  ════════════════════════════════\n\n" << RESET;
 }
 
-// ── สร้าง report ไฟล์ ─────────────────────────────────────────────────────────
 void save_report(const std::vector<ToolStatus>& results) {
-    // ชื่อไฟล์พร้อม timestamp
+
     auto now     = std::chrono::system_clock::now();
     auto t       = std::chrono::system_clock::to_time_t(now);
     std::ostringstream filename;
@@ -254,7 +236,7 @@ void save_report(const std::vector<ToolStatus>& results) {
             current_cat = ts.category;
             file << "\n[" << current_cat << "]\n";
         }
-        file << (ts.installed ? "  [✓] " : "  [✗] ")
+        file << (ts.installed ? "  [+] " : "  [x] ")
              << std::left << std::setw(20) << ts.name;
         if (ts.installed) {
             file << "  " << ts.path;
@@ -273,7 +255,6 @@ void save_report(const std::vector<ToolStatus>& results) {
     log_info("บันทึก report ไปที่: " + filename.str());
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 int main(int argc, char* argv[]) {
     print_banner();
 

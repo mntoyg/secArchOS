@@ -68,7 +68,7 @@ secArch/
 |------|--------|
 | `seclearn`          | exploit-framework concept trainer |
 | `passcrack-trainer` | สอน hashing / salting / rainbow tables |
-| `relearn`           | reverse-engineering trainer (`tools/Relearn.cpp`) |
+| `relearn`           | reverse-engineering trainer (`tools/relearn.cpp`) |
 | `malware-trainer`   | **Malware Research Lab** — สอนการ *วิเคราะห์* มัลแวร์ (static/dynamic/IOC/YARA) ด้วย sample สังเคราะห์ ไม่มีมัลแวร์จริง |
 | `forensics-trainer` | **DFIR Lab** — สอน digital forensics + incident response (timeline / memory / network / disk / IR lifecycle) ด้วยเคสสังเคราะห์ |
 

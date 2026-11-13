@@ -1,5 +1,3 @@
-
-
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -17,10 +15,10 @@ const std::string CYAN   = "\033[0;36m";
 const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
-void log_info(const std::string& m)    { std::cout << GREEN  << "[+] " << RESET << m << "\n"; }
+void log_info(const std::string& m)    { std::cout << CYAN  << "[*] " << RESET << m << "\n"; }
 void log_warn(const std::string& m)    { std::cout << YELLOW << "[!] " << RESET << m << "\n"; }
-void log_err(const std::string& m)     { std::cerr << RED    << "[✗] " << RESET << m << "\n"; }
-void log_ok(const std::string& m)      { std::cout << GREEN  << "[✓] " << RESET << BOLD << m << RESET << "\n"; }
+void log_err(const std::string& m)     { std::cerr << RED    << "[x] " << RESET << m << "\n"; }
+void log_ok(const std::string& m)      { std::cout << GREEN  << "[+] " << RESET << BOLD << m << RESET << "\n"; }
 void log_section(const std::string& m) { std::cout << "\n" << BOLD << CYAN << "══ " << m << " ══" << RESET << "\n\n"; }
 
 int run_cmd(const std::string& cmd) { return std::system(cmd.c_str()); }
@@ -167,7 +165,6 @@ void apply_gtk_theme(const Theme& theme) {
     run_cmd("xfconf-query -c xsettings -p /Net/IconThemeName -s '" + theme.icon_theme + "' 2>/dev/null");
 }
 
-
 void apply_terminal_theme(const Theme& theme) {
     std::string home = get_home();
 
@@ -279,7 +276,7 @@ void copy_dotfiles() {
 
     for (const auto& [src, dst] : dotfiles) {
         if (fs::exists(src)) {
-            // backup ไฟล์เดิม
+
             if (fs::exists(dst)) {
                 fs::copy(dst, dst + ".bak", fs::copy_options::overwrite_existing);
                 log_warn("backup: " + dst + " → " + dst + ".bak");

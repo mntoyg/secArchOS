@@ -1,10 +1,3 @@
-// =============================================================================
-//  SecArch — install-tools.cpp
-//  C++ tool สำหรับติดตั้ง security tools ทั้งหมดในระบบ
-//  Compile : g++ -std=c++17 -o bin/install-tools tools/install-tools.cpp
-//  Usage   : sudo ./bin/install-tools [--category <name>] [--list] [--help]
-// =============================================================================
-
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -19,7 +12,6 @@
 
 namespace fs = std::filesystem;
 
-// ── ANSI Colors ───────────────────────────────────────────────────────────────
 const std::string RED     = "\033[0;31m";
 const std::string GREEN   = "\033[0;32m";
 const std::string YELLOW  = "\033[1;33m";
@@ -27,7 +19,6 @@ const std::string CYAN    = "\033[0;36m";
 const std::string BOLD    = "\033[1m";
 const std::string RESET   = "\033[0m";
 
-// ── Tool categories และ packages ─────────────────────────────────────────────
 const std::vector<std::pair<std::string, std::string>> TOOL_LIST = {
 #include "toollist.inc"
 };
@@ -40,9 +31,8 @@ std::map<std::string, std::vector<std::string>> build_categories() {
 
 const std::map<std::string, std::vector<std::string>> TOOL_CATEGORIES = build_categories();
 
-// ── Helper functions ──────────────────────────────────────────────────────────
 void log_info(const std::string& msg) {
-    std::cout << GREEN << "[+] " << RESET << msg << std::endl;
+    std::cout << CYAN << "[*] " << RESET << msg << std::endl;
 }
 
 void log_warn(const std::string& msg) {
@@ -50,7 +40,7 @@ void log_warn(const std::string& msg) {
 }
 
 void log_err(const std::string& msg) {
-    std::cerr << RED << "[✗] " << RESET << msg << std::endl;
+    std::cerr << RED << "[x] " << RESET << msg << std::endl;
 }
 
 void log_section(const std::string& msg) {
@@ -89,23 +79,19 @@ void print_help(const std::string& prog) {
               << "  ./install-tools --check\n\n";
 }
 
-// ── เช็คว่า root หรือเปล่า ────────────────────────────────────────────────────
 bool is_root() {
     return (geteuid() == 0);
 }
 
-// ── รัน shell command ─────────────────────────────────────────────────────────
 int run_cmd(const std::string& cmd) {
     return std::system(cmd.c_str());
 }
 
-// ── เช็คว่า package ติดตั้งแล้วหรือยัง ──────────────────────────────────────
 bool is_installed(const std::string& pkg) {
     std::string cmd = "pacman -Qi " + pkg + " > /dev/null 2>&1";
     return (run_cmd(cmd) == 0);
 }
 
-// ── ติดตั้ง packages ──────────────────────────────────────────────────────────
 void install_packages(const std::vector<std::string>& packages) {
     std::vector<std::string> to_install;
 
@@ -122,7 +108,6 @@ void install_packages(const std::vector<std::string>& packages) {
         return;
     }
 
-    // สร้าง package list string
     std::string pkg_list;
     for (const auto& pkg : to_install) {
         pkg_list += pkg + " ";
@@ -142,7 +127,6 @@ void install_packages(const std::vector<std::string>& packages) {
     }
 }
 
-// ── ติดตั้งตาม category ───────────────────────────────────────────────────────
 void install_category(const std::string& category) {
     auto it = TOOL_CATEGORIES.find(category);
     if (it == TOOL_CATEGORIES.end()) {
@@ -190,12 +174,10 @@ bool bootstrap_blackarch() {
     return ok;
 }
 
-// ── ติดตั้งทุก tool ───────────────────────────────────────────────────────────
 void install_all() {
     log_section("Installing ALL Security Tools");
     log_warn("จะติดตั้ง tools ทั้งหมด อาจใช้เวลานาน...");
 
-    // ตรวจสอบ BlackArch repo ก่อน
     std::ifstream pacman_conf("/etc/pacman.conf");
     std::string content((std::istreambuf_iterator<char>(pacman_conf)),
                          std::istreambuf_iterator<char>());
@@ -219,7 +201,6 @@ void install_all() {
               << RESET << "\n\n";
 }
 
-// ── แสดง tool list ────────────────────────────────────────────────────────────
 void list_tools() {
     log_section("SecArch Security Tools");
 
@@ -232,7 +213,6 @@ void list_tools() {
     }
 }
 
-// ── เช็ค installed tools ──────────────────────────────────────────────────────
 void check_tools() {
     log_section("Checking Installed Tools");
 
@@ -257,11 +237,9 @@ void check_tools() {
               << "  ยังไม่ได้ติดตั้ง : " << RED << missing << RESET << "\n\n";
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 int main(int argc, char* argv[]) {
     print_banner();
 
-    // ไม่มี argument — แสดง help
     if (argc < 2) {
         print_help(argv[0]);
         return 0;
@@ -269,37 +247,31 @@ int main(int argc, char* argv[]) {
 
     std::string arg = argv[1];
 
-    // --help
     if (arg == "--help" || arg == "-h") {
         print_help(argv[0]);
         return 0;
     }
 
-    // --list ไม่ต้อง root
     if (arg == "--list") {
         list_tools();
         return 0;
     }
 
-    // --check ไม่ต้อง root
     if (arg == "--check") {
         check_tools();
         return 0;
     }
 
-    // คำสั่งที่เหลือต้อง root
     if (!is_root()) {
         log_err("ต้องรันด้วย root (sudo ./install-tools ...)");
         return 1;
     }
 
-    // --install-all
     if (arg == "--install-all") {
         install_all();
         return 0;
     }
 
-    // --category <name>
     if (arg == "--category") {
         if (argc < 3) {
             log_err("ต้องระบุชื่อ category เช่น: --category recon");
@@ -312,4 +284,4 @@ int main(int argc, char* argv[]) {
     log_err("ไม่รู้จัก option: " + arg);
     print_help(argv[0]);
     return 1;
-}   
+}

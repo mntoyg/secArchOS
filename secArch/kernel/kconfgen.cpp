@@ -16,10 +16,10 @@ const std::string CYAN   = "\033[0;36m";
 const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
-void log_info(const std::string& m)    { std::cout << GREEN  << "[+] " << RESET << m << "\n"; }
+void log_info(const std::string& m)    { std::cout << CYAN  << "[*] " << RESET << m << "\n"; }
 void log_warn(const std::string& m)    { std::cout << YELLOW << "[!] " << RESET << m << "\n"; }
-void log_err(const std::string& m)     { std::cerr << RED    << "[✗] " << RESET << m << "\n"; }
-void log_ok(const std::string& m)      { std::cout << GREEN  << "[✓] " << RESET << BOLD << m << RESET << "\n"; }
+void log_err(const std::string& m)     { std::cerr << RED    << "[x] " << RESET << m << "\n"; }
+void log_ok(const std::string& m)      { std::cout << GREEN  << "[+] " << RESET << BOLD << m << RESET << "\n"; }
 void log_section(const std::string& m) { std::cout << "\n" << BOLD << CYAN << "══ " << m << " ══" << RESET << "\n\n"; }
 
 void print_banner() {
@@ -49,62 +49,60 @@ void print_help(const std::string& prog) {
               << "  sudo ./kconfgen --apply\n\n";
 }
 
-// ── Hardened kernel config options ───────────────────────────────────────────
 const std::map<std::string, std::vector<std::pair<std::string,std::string>>> KERNEL_CONFIG = {
     {"Memory Protection", {
-        {"CONFIG_RANDOMIZE_BASE",           "y"},   // KASLR
-        {"CONFIG_RANDOMIZE_MEMORY",         "y"},   // kernel memory ASLR
-        {"CONFIG_STACKPROTECTOR_STRONG",    "y"},   // stack canaries
-        {"CONFIG_SLAB_FREELIST_RANDOM",     "y"},   // randomize slab freelist
-        {"CONFIG_SLAB_FREELIST_HARDENED",   "y"},   // harden slab freelist
-        {"CONFIG_SHUFFLE_PAGE_ALLOCATOR",   "y"},   // randomize page allocator
-        {"CONFIG_PAGE_TABLE_ISOLATION",     "y"},   // KPTI (Meltdown mitigation)
-        {"CONFIG_VMAP_STACK",               "y"},   // virtual mapped stacks
-        {"CONFIG_INIT_ON_ALLOC_DEFAULT_ON", "y"},   // zero memory on alloc
-        {"CONFIG_INIT_ON_FREE_DEFAULT_ON",  "y"},   // zero memory on free
+        {"CONFIG_RANDOMIZE_BASE",           "y"},
+        {"CONFIG_RANDOMIZE_MEMORY",         "y"},
+        {"CONFIG_STACKPROTECTOR_STRONG",    "y"},
+        {"CONFIG_SLAB_FREELIST_RANDOM",     "y"},
+        {"CONFIG_SLAB_FREELIST_HARDENED",   "y"},
+        {"CONFIG_SHUFFLE_PAGE_ALLOCATOR",   "y"},
+        {"CONFIG_PAGE_TABLE_ISOLATION",     "y"},
+        {"CONFIG_VMAP_STACK",               "y"},
+        {"CONFIG_INIT_ON_ALLOC_DEFAULT_ON", "y"},
+        {"CONFIG_INIT_ON_FREE_DEFAULT_ON",  "y"},
     }},
     {"Access Control", {
         {"CONFIG_SECURITY",                 "y"},
-        {"CONFIG_SECURITY_YAMA",            "y"},   // Yama LSM (ptrace scope)
-        {"CONFIG_SECURITY_SELINUX",         "y"},   // SELinux
-        {"CONFIG_SECURITY_APPARMOR",        "y"},   // AppArmor
-        {"CONFIG_SECCOMP",                  "y"},   // seccomp filtering
+        {"CONFIG_SECURITY_YAMA",            "y"},
+        {"CONFIG_SECURITY_SELINUX",         "y"},
+        {"CONFIG_SECURITY_APPARMOR",        "y"},
+        {"CONFIG_SECCOMP",                  "y"},
         {"CONFIG_SECCOMP_FILTER",           "y"},
-        {"CONFIG_STRICT_KERNEL_RWX",        "y"},   // kernel RO/NX
-        {"CONFIG_STRICT_MODULE_RWX",        "y"},   // module RO/NX
+        {"CONFIG_STRICT_KERNEL_RWX",        "y"},
+        {"CONFIG_STRICT_MODULE_RWX",        "y"},
     }},
     {"Network Hardening", {
-        {"CONFIG_SYN_COOKIES",              "y"},   // SYN flood protection
+        {"CONFIG_SYN_COOKIES",              "y"},
         {"CONFIG_IP_ADVANCED_ROUTER",       "y"},
-        {"CONFIG_INET_DIAG",                "n"},   // disable socket diag
+        {"CONFIG_INET_DIAG",                "n"},
         {"CONFIG_PACKET",                   "y"},
-        {"CONFIG_TUN",                      "y"},   // TUN/TAP (VPN)
-        {"CONFIG_NETFILTER",                "y"},   // iptables/nftables
+        {"CONFIG_TUN",                      "y"},
+        {"CONFIG_NETFILTER",                "y"},
         {"CONFIG_NF_TABLES",                "y"},
         {"CONFIG_IP_NF_IPTABLES",           "y"},
     }},
     {"Disable Dangerous Features", {
-        {"CONFIG_KEXEC",                    "n"},   // ปิด kexec
-        {"CONFIG_HIBERNATION",              "n"},   // ปิด hibernation
-        {"CONFIG_BINFMT_MISC",              "n"},   // ปิด binfmt_misc
-        {"CONFIG_LEGACY_VSYSCALL_NONE",     "y"},   // ปิด vsyscall
-        {"CONFIG_ACPI_CUSTOM_METHOD",       "n"},   // ปิด ACPI custom method
-        {"CONFIG_COMPAT_BRK",               "n"},   // ปิด compat brk
-        {"CONFIG_DEVKMEM",                  "n"},   // ปิด /dev/kmem
-        {"CONFIG_PROC_KCORE",               "n"},   // ปิด /proc/kcore
+        {"CONFIG_KEXEC",                    "n"},
+        {"CONFIG_HIBERNATION",              "n"},
+        {"CONFIG_BINFMT_MISC",              "n"},
+        {"CONFIG_LEGACY_VSYSCALL_NONE",     "y"},
+        {"CONFIG_ACPI_CUSTOM_METHOD",       "n"},
+        {"CONFIG_COMPAT_BRK",               "n"},
+        {"CONFIG_DEVKMEM",                  "n"},
+        {"CONFIG_PROC_KCORE",               "n"},
     }},
     {"Debug / Hardening Info", {
-        {"CONFIG_MAGIC_SYSRQ",              "n"},   // ปิด SysRq
-        {"CONFIG_KPROBES",                  "n"},   // ปิด kprobes
-        {"CONFIG_FTRACE",                   "n"},   // ปิด ftrace
-        {"CONFIG_BUG_ON_DATA_CORRUPTION",   "y"},   // panic on data corruption
+        {"CONFIG_MAGIC_SYSRQ",              "n"},
+        {"CONFIG_KPROBES",                  "n"},
+        {"CONFIG_FTRACE",                   "n"},
+        {"CONFIG_BUG_ON_DATA_CORRUPTION",   "y"},
         {"CONFIG_DEBUG_CREDENTIALS",        "y"},
         {"CONFIG_DEBUG_NOTIFIERS",          "y"},
         {"CONFIG_DEBUG_LIST",               "y"},
     }}
 };
 
-// ── แสดง config options ───────────────────────────────────────────────────────
 void show_config() {
     log_section("Hardened Kernel Config Options");
     int total = 0;
@@ -124,7 +122,6 @@ void show_config() {
     std::cout << "  รวม: " << BOLD << total << RESET << " config options\n\n";
 }
 
-// ── Generate config file ───────────────────────────────────────────────────────
 void generate_config() {
     log_section("Generating Kernel Config");
 
@@ -156,7 +153,6 @@ void generate_config() {
     log_info("ดู config ได้ด้วย: cat kernel/config-secarch");
 }
 
-// ── Apply config ──────────────────────────────────────────────────────────────
 void apply_config() {
     if (geteuid() != 0) {
         log_err("ต้องรันด้วย root: sudo ./kconfgen --apply");
@@ -170,7 +166,6 @@ void apply_config() {
         generate_config();
     }
 
-    // หา kernel version ปัจจุบัน
     FILE* fp = popen("uname -r", "r");
     char kver[64] = {};
     if (fp) { char* r = fgets(kver, sizeof(kver), fp); (void)r; pclose(fp); }
@@ -192,7 +187,6 @@ void apply_config() {
     }
 }
 
-// ── Diff config ───────────────────────────────────────────────────────────────
 void diff_config() {
     log_section("Diff: Current vs Hardened Config");
 
@@ -219,7 +213,6 @@ void diff_config() {
     (void)std::system(cmd.c_str());
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 int main(int argc, char* argv[]) {
     print_banner();
 

@@ -97,7 +97,7 @@ apply_theme() {
     local tm="$SCRIPT_DIR/../bin/thememanager"
     if [ -x "$tm" ]; then
         log "ตั้งค่า theme ด้วย thememanager..."
-        "$tm" --apply || warn "thememanager --apply ไม่สำเร็จ (ข้ามได้)"
+        "$tm" --apply-all || warn "thememanager --apply-all ไม่สำเร็จ (ข้ามได้)"
     else
         warn "ยังไม่ได้ build thememanager (make thememanager) — ข้ามการตั้ง theme อัตโนมัติ"
     fi

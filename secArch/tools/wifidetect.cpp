@@ -21,7 +21,7 @@ const std::string CYAN   = "\033[0;36m";
 const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
-void log_info(const std::string& m)  { std::cout << GREEN  << "[+] " << RESET << m << "\n"; }
+void log_info(const std::string& m)  { std::cout << CYAN  << "[*] " << RESET << m << "\n"; }
 void log_warn(const std::string& m)  { std::cout << YELLOW << "[!] " << RESET << m << "\n"; }
 void log_err(const std::string& m)   { std::cerr << RED    << "[x] " << RESET << m << "\n"; }
 void log_alert(const std::string& m) { std::cout << RED << BOLD << "[ALERT] " << RESET << RED << m << RESET << "\n"; }

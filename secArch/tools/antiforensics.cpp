@@ -20,7 +20,7 @@ const std::string CYAN   = "\033[0;36m";
 const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
-void log_ok(const std::string& m)    { std::cout << GREEN  << "  [v] " << RESET << m << "\n"; }
+void log_ok(const std::string& m)    { std::cout << GREEN  << "  [+] " << RESET << m << "\n"; }
 void log_warn(const std::string& m)  { std::cout << YELLOW << "  [!] " << RESET << m << "\n"; }
 void log_alert(const std::string& m) { std::cout << RED << BOLD << "  [ALERT] " << RESET << RED << m << RESET << "\n"; }
 
@@ -73,7 +73,6 @@ void check_log_tampering() {
     for (const auto& lf : log_files) {
         if (!fs::exists(lf)) continue;
         auto size = fs::file_size(lf);
-        auto ftime = fs::last_write_time(lf);
 
         std::cout << "  " << std::left << std::setw(30) << lf
                   << std::setw(12) << size << " bytes";
@@ -274,7 +273,7 @@ void generate_report() {
 
     fclose(f);
     freopen("/dev/tty", "w", stdout);
-    std::cout << GREEN << "  [v] " << RESET << "Report saved: " << fname << "\n\n";
+    std::cout << GREEN << "  [+] " << RESET << "Report saved: " << fname << "\n\n";
 }
 
 int main(int argc, char* argv[]) {

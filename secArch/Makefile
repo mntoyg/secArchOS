@@ -71,7 +71,7 @@ $(BINDIR)/osinttimeline:  tools/osinttimeline.cpp   ; @echo "[BUILD] $@..."; $(C
 
 $(BINDIR)/seclearn:          tools/seclearn.cpp          ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/passcrack-trainer: tools/passcrack-trainer.cpp ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
-$(BINDIR)/relearn:           tools/Relearn.cpp           ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/relearn:           tools/relearn.cpp           ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/malware-trainer:   tools/malware-trainer.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/forensics-trainer: tools/forensics-trainer.cpp ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 

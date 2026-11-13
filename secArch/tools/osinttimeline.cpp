@@ -21,7 +21,7 @@ const std::string CYAN   = "\033[0;36m";
 const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
-void log_info(const std::string& m) { std::cout << GREEN  << "[+] " << RESET << m << "\n"; }
+void log_info(const std::string& m) { std::cout << CYAN  << "[*] " << RESET << m << "\n"; }
 void log_warn(const std::string& m) { std::cout << YELLOW << "[!] " << RESET << m << "\n"; }
 
 std::string exec(const std::string& cmd) {
@@ -72,7 +72,7 @@ void print_help(const std::string& prog) {
 
 void print_separator() { std::cout << CYAN << std::string(70, '-') << RESET << "\n"; }
 
-void print_event(const TimelineEvent& e, bool color = true) {
+void print_event(const TimelineEvent& e, bool = true) {
     std::string type_color = CYAN;
     if (e.type == "DNS")     type_color = GREEN;
     if (e.type == "WHOIS")   type_color = YELLOW;

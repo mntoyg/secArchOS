@@ -348,7 +348,7 @@ void analyze_password(const std::string& pass) {
     double entropy = pool > 0 ? pass.size() * std::log2(pool) : 0;
 
     auto check = [](bool ok, const std::string& msg) {
-        std::cout << "  " << (ok ? GREEN + "[v] " : RED + "[x] ") << RESET << msg << "\n";
+        std::cout << "  " << (ok ? GREEN + "[+] " : RED + "[x] ") << RESET << msg << "\n";
     };
 
     check(pass.size() >= 8,  "ความยาว >= 8 (" + std::to_string(pass.size()) + " chars)");
@@ -433,7 +433,13 @@ void run_quiz() {
     std::cout << "\n";
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    if (argc > 1) {
+        std::string a = argv[1];
+        if (a == "--help" || a == "-h") {
+            print_banner(); print_help(); return 0;
+        }
+    }
     print_banner();
     print_help();
 
