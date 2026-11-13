@@ -1,0 +1,30 @@
+pkgname=secarch-tools
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='SecArch security tools, trainers and hardening configs'
+arch=('x86_64')
+url='https://github.com/mntoyg/secArchOS'
+license=('MIT')
+depends=('gcc-libs')
+makedepends=('gcc' 'make')
+options=('!debug')
+
+_srcdir="$(cd "${startdir:-$PWD}/../../.." && pwd)"
+
+build() {
+    make -C "$_srcdir" BINDIR="$srcdir/bin" \
+        CXXFLAGS="-std=c++17 -Wall -Wextra $CXXFLAGS" LDFLAGS="$LDFLAGS" all
+}
+
+package() {
+    local bin
+    for bin in "$srcdir"/bin/*; do
+        install -Dm755 "$bin" "$pkgdir/usr/bin/secarch-$(basename "$bin")"
+    done
+
+    install -d "$pkgdir/usr/share/secarch"
+    cp -a "$_srcdir/configs" "$pkgdir/usr/share/secarch/configs"
+    ln -s /usr/share/secarch/configs/harden.sh "$pkgdir/usr/bin/secarch-harden"
+
+    install -Dm644 "$_srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

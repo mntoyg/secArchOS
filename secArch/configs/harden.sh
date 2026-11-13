@@ -4,7 +4,7 @@ set -euo pipefail
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'
 CYAN=$'\033[0;36m'; BOLD=$'\033[1m'; RESET=$'\033[0m'
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 SYSCTL_DST="/etc/sysctl.d/99-secarch.conf"
 LIMITS_DST="/etc/security/limits.d/99-secarch.conf"
 SSH_DROPIN="/etc/ssh/sshd_config.d/00-secarch.conf"

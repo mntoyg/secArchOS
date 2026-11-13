@@ -29,3 +29,10 @@ Thumbs.db
 
 # --- Logs ---
 *.log
+
+# --- Package build artifacts ---
+*.pkg.tar*
+secArch/repo/*.db*
+secArch/repo/*.files*
+secArch/repo/PKGBUILDs/*/src/
+secArch/repo/PKGBUILDs/*/pkg/
