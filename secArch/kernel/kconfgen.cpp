@@ -5,6 +5,7 @@
 #include <map>
 #include <filesystem>
 #include <cstdlib>
+#include <unistd.h>
 
 namespace fs = std::filesystem;
 
@@ -172,7 +173,7 @@ void apply_config() {
     // หา kernel version ปัจจุบัน
     FILE* fp = popen("uname -r", "r");
     char kver[64] = {};
-    if (fp) { fgets(kver, sizeof(kver), fp); pclose(fp); }
+    if (fp) { char* r = fgets(kver, sizeof(kver), fp); (void)r; pclose(fp); }
     std::string kernel_ver(kver);
     if (!kernel_ver.empty() && kernel_ver.back() == '\n')
         kernel_ver.pop_back();
@@ -197,7 +198,7 @@ void diff_config() {
 
     FILE* fp = popen("uname -r", "r");
     char kver[64] = {};
-    if (fp) { fgets(kver, sizeof(kver), fp); pclose(fp); }
+    if (fp) { char* r = fgets(kver, sizeof(kver), fp); (void)r; pclose(fp); }
     std::string kernel_ver(kver);
     if (!kernel_ver.empty() && kernel_ver.back() == '\n')
         kernel_ver.pop_back();
@@ -215,7 +216,7 @@ void diff_config() {
 
     log_info("เปรียบเทียบ " + current + " กับ kernel/config-secarch");
     std::string cmd = "diff " + current + " kernel/config-secarch | head -60";
-    std::system(cmd.c_str());
+    (void)std::system(cmd.c_str());
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────

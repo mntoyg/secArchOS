@@ -6,9 +6,9 @@
 #include <cstdlib>
 #include <array>
 #include <memory>
-#include <windows.h>
 #include <unistd.h>
 #include <thread>
+#include <chrono>
 
 namespace fs = std::filesystem;
 

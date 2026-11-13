@@ -5,6 +5,9 @@
 #include <cmath>
 #include <fstream>
 #include <sstream>
+#include <iomanip>
+#include <random>
+#include <cstdint>
 
 const std::string RED    = "\033[0;31m";
 const std::string GREEN  = "\033[0;32m";
@@ -272,7 +275,7 @@ std::string generate_password(int length = 20) {
     const std::string all     = lower + upper + digits + symbols;
 
     std::string pass = "";
-    srand(time(nullptr) ^ (uint64_t)&pass);
+    srand(static_cast<unsigned>(time(nullptr)));
 
     pass += lower[rand() % lower.size()];
     pass += upper[rand() % upper.size()];
@@ -282,7 +285,7 @@ std::string generate_password(int length = 20) {
     for (int i = 4; i < length; i++)
         pass += all[rand() % all.size()];
 
-    std::random_shuffle(pass.begin(), pass.end());
+    std::shuffle(pass.begin(), pass.end(), std::mt19937(std::random_device{}()));
     return pass;
 }
 
