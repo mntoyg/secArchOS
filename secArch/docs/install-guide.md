@@ -76,4 +76,20 @@ sudo ./configs/harden.sh
 
 ## Live ISO
 
-ยังไม่พร้อมใช้งาน กำลังอยู่ใน roadmap ดูสถานะที่ [`roadmap.md`](roadmap.md)
+build ISO บน Arch Linux (ต้องมี `archiso` และใช้ root) ผ่านการ build จริงใน container แล้ว แต่ **ยังไม่เคย boot ทดสอบ** ให้ทดสอบใน VM/QEMU ก่อนเสมอ
+
+```bash
+sudo pacman -S archiso
+./bin/build-pkg --build secarch-tools
+./bin/build-pkg --add-repo secarch-tools
+sudo ./bin/isobuilder --prepare
+sudo ./bin/isobuilder --build
+sudo ./bin/isobuilder --flash /dev/sdX
+```
+
+- `--prepare` สร้าง profile ที่ `build/iso-profile` จาก archiso `releng` แล้ว overlay ทับด้วย `iso/packages.x86_64`, `iso/airootfs/` และ dotfiles
+- ถ้ามี `repo/secarch.db.tar.gz` ISO จะรวม package `secarch-tools` ด้วย
+- ISO ออกที่ `build/iso-out/` (ขนาดประมาณ 2 GB) ใช้ `isobuilder --info` ดูสถานะ
+- `--flash` รับเฉพาะทั้งดิสก์ที่ไม่ได้ mount และต้องพิมพ์ path อุปกรณ์ซ้ำเพื่อยืนยัน
+
+ดูสถานะโครงการที่ [`roadmap.md`](roadmap.md)

@@ -48,7 +48,7 @@ PKGS=(
     lightdm lightdm-gtk-greeter lightdm-gtk-greeter-settings
     xfce4-terminal
     network-manager-applet networkmanager
-    arc-gtk-theme papirus-icon-theme
+    gnome-themes-extra papirus-icon-theme
     ttf-dejavu ttf-jetbrains-mono noto-fonts noto-fonts-emoji
     xdg-user-dirs
 )

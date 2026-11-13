@@ -17,4 +17,4 @@ fi
 
 log "เตรียม archiso profile..."; "$BIN" --prepare
 log "เริ่ม build ISO (ใช้เวลานาน)..."; "$BIN" --build
-printf '%s[+]%s เสร็จ — ดูไฟล์ .iso ที่ output ของ isobuilder\n' "$GREEN" "$RESET"
+printf '%s[+]%s เสร็จ — ไฟล์ .iso อยู่ที่ %s/build/iso-out/\n' "$GREEN" "$RESET" "$PROJECT_DIR"

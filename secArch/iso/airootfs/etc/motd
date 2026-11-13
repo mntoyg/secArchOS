@@ -1,0 +1,7 @@
+SecArch Live - security-focused Arch Linux
+
+  ls /usr/bin/secarch-*   รายการเครื่องมือของ SecArch
+  secarch-harden          deploy hardening configs (sysctl, sshd, limits)
+
+ใช้เพื่อการศึกษาและการทดสอบที่ได้รับอนุญาตเท่านั้น
+For education and authorized testing only.

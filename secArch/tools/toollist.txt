@@ -63,7 +63,7 @@ crypto:fcrackzip
 crypto:steghide
 crypto:stegseek
 utils:tmux
-utils:neofetch
+utils:fastfetch
 utils:bat
 utils:fd
 utils:ripgrep

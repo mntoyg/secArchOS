@@ -65,7 +65,7 @@ const std::map<std::string, std::vector<std::string>> TOOL_CATEGORIES = {
         "steghide", "stegseek"
     }},
     {"utils", {
-        "tmux", "neofetch", "bat", "fd", "ripgrep",
+        "tmux", "fastfetch", "bat", "fd", "ripgrep",
         "htop", "curl", "wget", "git", "vim"
     }}
 };
@@ -190,6 +190,36 @@ void install_category(const std::string& category) {
     log_info("ติดตั้ง " + category + " เสร็จแล้ว ✓");
 }
 
+bool bootstrap_blackarch() {
+    char tmpl[] = "/tmp/secarch-strap-XXXXXX";
+    if (!mkdtemp(tmpl)) {
+        log_err("สร้างโฟลเดอร์ชั่วคราวไม่สำเร็จ");
+        return false;
+    }
+    const std::string dir = tmpl;
+    const std::string script = dir + "/strap.sh";
+
+    bool ok = false;
+    if (run_cmd("curl -fsSL -o " + script + " https://blackarch.org/strap.sh") != 0) {
+        log_err("ดาวน์โหลด strap.sh ไม่สำเร็จ");
+    } else {
+        run_cmd("sha1sum " + script);
+        log_warn("เทียบ sha1 ด้านบนกับค่าที่ https://blackarch.org/downloads.html ก่อนรัน");
+        std::cout << "พิมพ์ 'yes' เพื่อรัน strap.sh: ";
+        std::string answer;
+        std::getline(std::cin, answer);
+        if (answer != "yes") {
+            log_warn("ยกเลิก");
+        } else if (run_cmd("bash " + script) != 0 || run_cmd("pacman -Syy --noconfirm") != 0) {
+            log_err("เพิ่ม BlackArch repo ไม่สำเร็จ");
+        } else {
+            ok = true;
+        }
+    }
+    run_cmd("rm -rf " + dir);
+    return ok;
+}
+
 // ── ติดตั้งทุก tool ───────────────────────────────────────────────────────────
 void install_all() {
     log_section("Installing ALL Security Tools");
@@ -200,9 +230,11 @@ void install_all() {
     std::string content((std::istreambuf_iterator<char>(pacman_conf)),
                          std::istreambuf_iterator<char>());
     if (content.find("blackarch") == std::string::npos) {
-        log_warn("ไม่พบ BlackArch repo — กำลังเพิ่ม...");
-        run_cmd("curl -s https://blackarch.org/strap.sh | bash");
-        run_cmd("pacman -Syy --noconfirm");
+        log_warn("ไม่พบ BlackArch repo — ต้องเพิ่มด้วย strap.sh");
+        if (!bootstrap_blackarch()) {
+            log_err("ข้ามการเพิ่ม BlackArch repo — ยกเลิกการติดตั้งทั้งหมด");
+            return;
+        }
     }
 
     int total = 0;

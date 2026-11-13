@@ -116,4 +116,4 @@ revshell() {
     echo "listen: nc -lvnp $port"
 }
 
-neofetch 2>/dev/null || true
+fastfetch 2>/dev/null || true
