@@ -54,6 +54,24 @@ sudo ./bin/install-tools --category recon
 
 ## Hardening
 
+deploy configs จาก `configs/` เข้าระบบด้วย `harden.sh`:
+
+```bash
+sudo ./configs/harden.sh --dry-run
+sudo ./configs/harden.sh
+```
+
+| ส่วน | ติดตั้งไปที่ |
+|------|-------------|
+| sysctl | `/etc/sysctl.d/99-secarch.conf` |
+| limits | `/etc/security/limits.d/99-secarch.conf` |
+| sshd | `/etc/ssh/sshd_config.d/00-secarch.conf` และ `/etc/ssh/banner` |
+| pacman (ต้องใส่ `--pacman`) | `/etc/pacman.conf` |
+
+- ไฟล์เดิมที่ถูกแทนที่จะ backup เป็น `.bak.<timestamp>`
+- ถ้ายังไม่มี `authorized_keys` ของผู้ใช้ใน `/home` สคริปต์จะคง `PasswordAuthentication yes` ไว้เพื่อกันล็อกตัวเองออก เพิ่ม public key แล้วรันใหม่เพื่อปิด password login
+- ถ้า `sshd -t` ไม่ผ่าน สคริปต์จะคืนค่า sshd config เดิมให้อัตโนมัติ
+
 ดูรายละเอียดการตั้งค่าและ config ที่เกี่ยวข้องใน [`hardening.md`](hardening.md)
 
 ## Live ISO

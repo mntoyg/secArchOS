@@ -136,7 +136,7 @@ status:
 	done
 
 CPP_SRCS := $(wildcard tools/*.cpp iso/*.cpp kernel/*.cpp repo/*.cpp desktop/*.cpp)
-SH_SRCS  := $(wildcard tools/*.sh iso/*.sh kernel/*.sh repo/*.sh desktop/*.sh)
+SH_SRCS  := $(wildcard configs/*.sh tools/*.sh iso/*.sh kernel/*.sh repo/*.sh desktop/*.sh)
 STRICT   ?= 1
 
 .PHONY: check check-cpp check-sh check-stubs

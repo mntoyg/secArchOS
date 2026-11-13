@@ -11,6 +11,7 @@
 Makefile    text eol=lf
 sshd_config text eol=lf
 mirrorlist  text eol=lf
+ssh_banner  text eol=lf
 profiledef.sh text eol=lf
 packages.x86_64 text eol=lf
 .zshrc      text eol=lf
