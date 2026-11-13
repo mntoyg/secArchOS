@@ -1,4 +1,4 @@
-# SecArch — master tool list (มิเรอร์ TOOL_CATEGORIES ใน tools/install-tools.cpp)
+# SecArch — master tool list (แหล่งความจริงเดียว: install-tools และ toolscanner ฝังรายการนี้ตอน build)
 # format: <category>:<package>
 
 recon:nmap

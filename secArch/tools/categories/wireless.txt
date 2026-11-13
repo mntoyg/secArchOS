@@ -1,7 +1,0 @@
-# wireless — Wireless / WiFi
-aircrack-ng
-kismet
-hostapd-wpe
-reaver
-bully
-wifite2

@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <utility>
 #include <filesystem>
 #include <cstdlib>
 #include <cstring>
@@ -27,48 +28,17 @@ const std::string BOLD    = "\033[1m";
 const std::string RESET   = "\033[0m";
 
 // ── Tool categories และ packages ─────────────────────────────────────────────
-const std::map<std::string, std::vector<std::string>> TOOL_CATEGORIES = {
-    {"recon", {
-        "nmap", "masscan", "whois", "dnsutils", "theharvester",
-        "netdiscover", "arp-scan", "fierce"
-    }},
-    {"web", {
-        "burpsuite", "sqlmap", "nikto", "gobuster", "ffuf",
-        "wfuzz", "dirb", "whatweb"
-    }},
-    {"exploitation", {
-        "metasploit", "exploitdb", "searchsploit",
-        "beef-xss", "msfpc"
-    }},
-    {"wireless", {
-        "aircrack-ng", "kismet", "hostapd-wpe",
-        "reaver", "bully", "wifite2"
-    }},
-    {"password", {
-        "hashcat", "john", "hydra", "wordlists",
-        "crunch", "medusa", "ncrack"
-    }},
-    {"forensics", {
-        "autopsy", "volatility3", "binwalk", "foremost",
-        "sleuthkit", "exiftool", "testdisk"
-    }},
-    {"reveng", {
-        "ghidra", "radare2", "gdb", "pwndbg",
-        "pwntools", "ltrace", "strace"
-    }},
-    {"network", {
-        "wireshark", "tcpdump", "netcat", "openvpn",
-        "ncat", "socat", "proxychains-ng"
-    }},
-    {"crypto", {
-        "openssl", "gpg", "hashid", "fcrackzip",
-        "steghide", "stegseek"
-    }},
-    {"utils", {
-        "tmux", "fastfetch", "bat", "fd", "ripgrep",
-        "htop", "curl", "wget", "git", "vim"
-    }}
+const std::vector<std::pair<std::string, std::string>> TOOL_LIST = {
+#include "toollist.inc"
 };
+
+std::map<std::string, std::vector<std::string>> build_categories() {
+    std::map<std::string, std::vector<std::string>> categories;
+    for (const auto& [category, package] : TOOL_LIST) categories[category].push_back(package);
+    return categories;
+}
+
+const std::map<std::string, std::vector<std::string>> TOOL_CATEGORIES = build_categories();
 
 // ── Helper functions ──────────────────────────────────────────────────────────
 void log_info(const std::string& msg) {

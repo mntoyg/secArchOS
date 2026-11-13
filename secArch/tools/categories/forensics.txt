@@ -1,8 +1,0 @@
-# forensics — Digital Forensics
-autopsy
-volatility3
-binwalk
-foremost
-sleuthkit
-exiftool
-testdisk

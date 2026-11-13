@@ -1,9 +1,0 @@
-# recon — Reconnaissance & OSINT
-nmap
-masscan
-whois
-dnsutils
-theharvester
-netdiscover
-arp-scan
-fierce

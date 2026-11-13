@@ -1,8 +1,0 @@
-# reveng — Reverse Engineering
-ghidra
-radare2
-gdb
-pwndbg
-pwntools
-ltrace
-strace

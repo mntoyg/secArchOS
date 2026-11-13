@@ -22,7 +22,7 @@ secArchOS/
 ├── .vscode/
 └── secArch/
     ├── Makefile         # build ทุก C++ tool → ./bin/
-    ├── tools/           # security & learning tools (.cpp) + categories/
+    ├── tools/           # security & learning tools (.cpp) + toollist.txt (รายชื่อ package แหล่งเดียว)
     ├── configs/         # hardening configs (pacman/sysctl/sshd/limits/mirrorlist)
     ├── desktop/         # setup-desktop.sh, create-menu.sh, custom-grub.sh + dotfiles/
     ├── iso/             # archiso profile + isobuilder.cpp
@@ -88,6 +88,9 @@ make <target>        # build ตัวเดียว เช่น make netscann
   (บน Windows มี g++ 14.2 ผ่าน msys2 ucrt64 สำหรับ syntax check เท่านั้น — **การ build/link + รันจริงทำบน WSL2/Linux**)
 - Bash: `bash -n <file>.sh` (ถ้ามี `shellcheck` ให้รันด้วย)
 - ถ้าเพิ่ม tool ใหม่: เพิ่ม target ใน `Makefile` ด้วย (ทุก target ใน Makefile ต้องมีไฟล์ source จริง — อย่าปล่อย target ที่ไฟล์หาย เพราะ `make all` จะพัง)
+
+**รายการ package ของ security tools:** แก้ที่ `secArch/tools/toollist.txt` ที่เดียว (รูปแบบ `<category>:<package>`)
+`make` จะ generate `bin/.gen/toollist.inc` แล้วฝังเข้า `install-tools` และ `toolscanner` — ห้าม hardcode รายการ package ในโค้ด
 
 **ตรวจก่อน commit:** `make check` (ใน `secArch/`) ทำ syntax check ทุก `.cpp`, `bash -n` ทุก `.sh` และตรวจไฟล์ว่าง 0-byte
 ซึ่ง **fail เมื่อพบ stub** (ใช้ `STRICT=0` เพื่อเตือนเฉยๆ) — ห้าม commit ไฟล์ว่าง ไฟล์ที่เกิดจากการ generate

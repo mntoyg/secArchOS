@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <utility>
 #include <filesystem>
 #include <cstdlib>
 #include <array>
@@ -23,18 +24,17 @@ const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
 // ── Tool categories ───────────────────────────────────────────────────────────
-const std::map<std::string, std::vector<std::string>> TOOLS = {
-    {"recon",       {"nmap","masscan","whois","theharvester","netdiscover","arp-scan"}},
-    {"web",         {"sqlmap","nikto","gobuster","ffuf","wfuzz","whatweb","burpsuite"}},
-    {"exploitation",{"metasploit","searchsploit","beef-xss"}},
-    {"wireless",    {"aircrack-ng","kismet","reaver","wifite2","bully"}},
-    {"password",    {"hashcat","john","hydra","crunch","medusa"}},
-    {"forensics",   {"binwalk","foremost","volatility3","exiftool","testdisk"}},
-    {"reveng",      {"ghidra","radare2","gdb","ltrace","strace"}},
-    {"network",     {"wireshark","tcpdump","ncat","socat","proxychains-ng"}},
-    {"crypto",      {"openssl","gpg","hashid","steghide","fcrackzip"}},
-    {"utils",       {"tmux","git","curl","wget","vim","htop","bat"}}
+const std::vector<std::pair<std::string, std::string>> TOOL_LIST = {
+#include "toollist.inc"
 };
+
+std::map<std::string, std::vector<std::string>> build_categories() {
+    std::map<std::string, std::vector<std::string>> categories;
+    for (const auto& [category, package] : TOOL_LIST) categories[category].push_back(package);
+    return categories;
+}
+
+const std::map<std::string, std::vector<std::string>> TOOLS = build_categories();
 
 // ── Struct เก็บผลสแกน ─────────────────────────────────────────────────────────
 struct ToolStatus {

@@ -45,7 +45,10 @@ TOOLS=(
     "install-tools|Install Tools|System|ติดตั้ง security tools ตามหมวด"
     "seclearn|Security Learn|Learning|เรียนรู้ exploit framework"
     "passcrack-trainer|Password Crack Trainer|Learning|เรียน hashing/salting/rainbow"
-    "Relearn|Reverse Eng Trainer|Learning|เรียน reverse engineering"
+    "relearn|Reverse Eng Trainer|Learning|เรียน reverse engineering"
+    "malware-trainer|Malware Research Lab|Learning|เรียนวิเคราะห์มัลแวร์ (sample สังเคราะห์)"
+    "forensics-trainer|DFIR Lab|Learning|เรียน digital forensics และ incident response"
+    "thememanager|Theme Manager|System|จัดการ theme ของ desktop"
 )
 
 declare -A CAT_STDCAT=(

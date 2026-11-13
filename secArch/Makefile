@@ -2,6 +2,8 @@ CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -O2
 LDFLAGS  :=
 BINDIR   := bin
+GENDIR   := $(BINDIR)/.gen
+TOOLLIST_INC := $(GENDIR)/toollist.inc
 
 $(shell mkdir -p $(BINDIR))
 
@@ -42,8 +44,12 @@ all: $(ALLBINS)
 	@echo "  Build สำเร็จทั้งหมด! binaries อยู่ใน ./bin/"
 	@echo ""
 
-$(BINDIR)/install-tools:  tools/install-tools.cpp  ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
-$(BINDIR)/toolscanner:    tools/toolscanner.cpp     ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(TOOLLIST_INC): tools/toollist.txt tools/toollist.awk
+	@mkdir -p $(GENDIR)
+	@awk -f tools/toollist.awk $< > $@ || { rm -f $@; exit 1; }
+
+$(BINDIR)/install-tools:  tools/install-tools.cpp $(TOOLLIST_INC) ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -I$(GENDIR) -o $@ $< $(LDFLAGS)
+$(BINDIR)/toolscanner:    tools/toolscanner.cpp $(TOOLLIST_INC)   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -I$(GENDIR) -o $@ $< $(LDFLAGS)
 $(BINDIR)/build-pkg:      repo/build-pkg.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/isobuilder:     iso/isobuilder.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/kconfgen:       kernel/kconfgen.cpp       ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
@@ -143,10 +149,10 @@ STRICT   ?= 1
 check: check-cpp check-sh check-stubs
 	@printf '\033[0;32m[+]\033[0m make check เสร็จสิ้น\n'
 
-check-cpp:
+check-cpp: $(TOOLLIST_INC)
 	@printf '\033[0;36m[*]\033[0m syntax check: %s ไฟล์ .cpp\n' "$(words $(CPP_SRCS))"
 	@fail=0; for f in $(CPP_SRCS); do \
-		if $(CXX) -std=c++17 -Wall -Wextra -fsyntax-only $$f; then \
+		if $(CXX) -std=c++17 -Wall -Wextra -I$(GENDIR) -fsyntax-only $$f; then \
 			printf '  \033[0;32m[+]\033[0m %s\n' "$$f"; \
 		else \
 			printf '  \033[0;31m[x]\033[0m %s\n' "$$f"; fail=$$((fail+1)); \

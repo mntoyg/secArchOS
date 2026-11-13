@@ -7,6 +7,7 @@
 *.patch     text eol=lf
 *.txt       text eol=lf
 *.cpp       text eol=lf
+*.awk       text eol=lf
 *.h         text eol=lf
 Makefile    text eol=lf
 sshd_config text eol=lf

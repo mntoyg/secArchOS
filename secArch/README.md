@@ -24,7 +24,7 @@
 secArch/
 ├── Makefile              # build ทุก C++ tool ไปที่ ./bin/
 ├── tools/                # security & learning tools (C++)
-│   └── categories/       # รายชื่อ tool แยกตามหมวด (recon, web, password, ...)
+│   └── toollist.txt      # รายชื่อ package แยกตามหมวด (แหล่งความจริงเดียว)
 ├── configs/              # system hardening configs (pacman, sysctl, sshd, ...)
 ├── desktop/              # desktop setup scripts + dotfiles
 ├── iso/                  # live ISO builder (archiso profile)
