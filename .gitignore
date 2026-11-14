@@ -29,6 +29,7 @@ Thumbs.db
 
 # --- Logs ---
 *.log
+!secArch/tests/data/*.log
 
 # --- Package build artifacts ---
 *.pkg.tar*

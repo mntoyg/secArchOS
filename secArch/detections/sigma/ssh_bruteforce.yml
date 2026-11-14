@@ -1,0 +1,117 @@
+title: SSH Failed Login
+id: 3b4ab1fb-3a85-48a8-9b22-c0b168bbc563
+name: secarch_ssh_login_failed
+status: experimental
+description: A failed or invalid SSH authentication attempt, normalized from sshd journald or auth log lines
+author: SecArch SOC
+date: 2026-11-14
+tags:
+    - attack.credential-access
+    - attack.t1110
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        event.action: ssh_login_failed
+    condition: selection
+falsepositives:
+    - Administrator typing a wrong password
+level: informational
+---
+title: SSH Successful Login
+id: 48b200bb-2a0d-4759-bf2a-e411a4edd325
+name: secarch_ssh_login_accepted
+status: experimental
+description: A successful SSH authentication, normalized from sshd journald or auth log lines
+author: SecArch SOC
+date: 2026-11-14
+tags:
+    - attack.initial-access
+    - attack.t1078
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        event.action: ssh_login_accepted
+    condition: selection
+falsepositives:
+    - Normal administrator logins
+level: informational
+---
+title: SSH Brute Force Burst From Single Source
+id: a5aebf25-c8a7-4c08-b552-bc7aed4709cb
+name: secarch_ssh_bruteforce_burst
+status: experimental
+description: Ten or more failed SSH authentications from one source IP within five minutes
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+correlation:
+    type: event_count
+    rules:
+        - secarch_ssh_login_failed
+    group-by:
+        - source.ip
+    timespan: 5m
+    condition:
+        gte: 10
+falsepositives:
+    - Several users behind one NAT address mistyping passwords
+    - Internet scanners probing a host that exposes SSH
+level: medium
+---
+title: SSH Password Spraying From Single Source
+id: bb9c28db-1870-49c1-83e9-483ec3b4279d
+name: secarch_ssh_spraying
+status: experimental
+description: Failed SSH authentications for five or more distinct usernames from one source IP within five minutes
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1110/003/
+tags:
+    - attack.credential-access
+    - attack.t1110.003
+correlation:
+    type: value_count
+    rules:
+        - secarch_ssh_login_failed
+    group-by:
+        - source.ip
+    timespan: 5m
+    condition:
+        field: user.name
+        gte: 5
+falsepositives:
+    - Vulnerability scanners run by the owner against the lab
+level: medium
+---
+title: SSH Successful Login After Failed Attempts
+id: 18768acc-9a29-4ba4-874b-256016c5d58b
+name: secarch_ssh_success_after_failure
+status: experimental
+description: A failed SSH authentication followed by a successful one from the same source IP within five minutes; the loganalyzer reference implementation additionally requires five prior failures
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1078/
+tags:
+    - attack.initial-access
+    - attack.t1078
+correlation:
+    type: temporal_ordered
+    rules:
+        - secarch_ssh_login_failed
+        - secarch_ssh_login_accepted
+    group-by:
+        - source.ip
+    timespan: 5m
+falsepositives:
+    - A single mistyped password followed by a correct one
+level: high

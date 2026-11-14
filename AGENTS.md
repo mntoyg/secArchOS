@@ -24,6 +24,8 @@ secArchOS/
     ├── Makefile         # build ทุก C++ tool → ./bin/
     ├── tools/           # security & learning tools (.cpp) + toollist.txt (รายชื่อ package แหล่งเดียว)
     ├── configs/         # hardening configs + harden.sh (deploy เข้าระบบ) + pacman.d/ (repo เสริม)
+    ├── detections/      # portable detection rules (sigma/ ...) -- English, no comments
+    ├── tests/           # run-detect-tests.sh + data/ (synthetic logs only) -- `make test-detect`
     ├── desktop/         # setup-desktop.sh, create-menu.sh, custom-grub.sh + dotfiles/
     ├── iso/             # isobuilder.cpp (ใช้ archiso releng เป็นฐาน) + packages.x86_64 + airootfs/ overlay
     ├── kernel/          # kconfgen.cpp (เพื่อการศึกษา) — ทิศทาง: ใช้ linux-hardened ไม่ดูแล kernel/patches เอง
@@ -118,6 +120,16 @@ make <target>        # build ตัวเดียว เช่น make netscann
 - ถ้าค้นพบข้อเท็จจริงใหม่เกี่ยวกับโปรเจกต์ (เช่น convention, gap, decision) ที่ควร share ให้ AI ตัวอื่น → เพิ่มลงไฟล์นี้
 - ทำงานให้จบทีละ step, verify (build/syntax), แล้ว commit+push ก่อนขึ้น step ถัดไป — เพื่อให้ AI ตัวถัดมาเห็น state ล่าสุดจาก git
 - ก่อนแก้ไฟล์ที่ AI ตัวอื่นอาจกำลังแตะ ให้ `git pull` ก่อน
+
+### Detection engineering conventions (SOC)
+
+- ทุก detection ต้องมี: rule ID (เช่น `SSH-BRUTE-01`), ATT&CK technique ID, data source, false-positive notes, test case — เขียนที่ `docs/detections/<name>.md` และ playbook ที่ `docs/playbooks/<name>.md`
+- เอกสารและ rule ใหม่ใน `docs/detections/`, `docs/playbooks/`, `detections/` เขียนเป็นภาษาอังกฤษ (เอกสารเก่าใน `docs/` ยังเป็นภาษาไทย); ข้อความ runtime ของ tool ยังเป็นภาษาไทยตามเดิม
+- ไฟล์ rule (`.yml`, auditd `.rules`) ไม่มี comment/header — metadata อยู่ในไฟล์ `docs/detections/`
+- test data อยู่ที่ `tests/data/` เป็นข้อมูลสังเคราะห์เท่านั้น ใช้ IP ตาม RFC 5737 (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) และ domain `example.com` ห้ามใส่ log จริงหรือข้อมูลจริง
+- Detector ที่ทำเป็น C++ ต้องให้ exit code `0` = ไม่พบ alert, `2` = พบ alert, `1` = error และพิมพ์ alert เป็นบรรทัดแบบ `key=value` (`[ALERT] <rule> <technique> <severity> ip=...`) เพื่อให้ทดสอบด้วย `make test-detect` ได้
+- Arch ใช้ journald: อย่า hardcode `/var/log/auth.log` หรือ `/var/log/syslog` ให้อ่านจาก `journalctl` เป็นค่าเริ่มต้นและรองรับ `--source <file|->`; OpenSSH 9.8+ log ภายใต้ identifier `sshd-session` (ต้องกรองทั้ง `sshd` และ `sshd-session`)
+- Collection ต้องอยู่ในเครื่อง: ห้ามส่ง log หรือ alert ออกนอกเครื่องโดยค่าเริ่มต้น และห้ามพึ่งบริการภายนอก (เช่น canarytokens.org) สำหรับ alert
 
 ### ข้อเท็จจริงที่ค้นพบระหว่างทำงาน (Phase 13)
 

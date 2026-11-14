@@ -1,0 +1,95 @@
+2026-11-14T09:59:00+0000 secarch-lab sshd[900]: Server listening on 0.0.0.0 port 22.
+2026-11-14T10:00:05+0000 secarch-lab sshd[1001]: Failed password for root from 192.0.2.10 port 40001 ssh2
+2026-11-14T10:00:10+0000 secarch-lab sshd[1002]: Failed password for root from 192.0.2.10 port 40002 ssh2
+2026-11-14T10:00:15+0000 secarch-lab sshd[1003]: Failed password for root from 192.0.2.10 port 40003 ssh2
+2026-11-14T10:00:20+0000 secarch-lab sshd[1004]: Failed password for root from 192.0.2.10 port 40004 ssh2
+2026-11-14T10:00:25+0000 secarch-lab sshd[1005]: Failed password for root from 192.0.2.10 port 40005 ssh2
+2026-11-14T10:00:30+0000 secarch-lab sshd[1006]: Failed password for root from 192.0.2.10 port 40006 ssh2
+2026-11-14T10:00:33+0000 secarch-lab sshd[1101]: Invalid user admin from 192.0.2.10 port 41001
+2026-11-14T10:00:33+0000 secarch-lab sshd[1101]: Failed none for invalid user admin from 192.0.2.10 port 41001 ssh2
+2026-11-14T10:00:33+0000 secarch-lab sshd[1101]: Failed password for invalid user admin from 192.0.2.10 port 41001 ssh2
+2026-11-14T10:00:36+0000 secarch-lab sshd[1102]: Invalid user admin from 192.0.2.10 port 41002
+2026-11-14T10:00:36+0000 secarch-lab sshd[1102]: Failed none for invalid user admin from 192.0.2.10 port 41002 ssh2
+2026-11-14T10:00:36+0000 secarch-lab sshd[1102]: Failed password for invalid user admin from 192.0.2.10 port 41002 ssh2
+2026-11-14T10:00:39+0000 secarch-lab sshd[1103]: Invalid user admin from 192.0.2.10 port 41003
+2026-11-14T10:00:39+0000 secarch-lab sshd[1103]: Failed none for invalid user admin from 192.0.2.10 port 41003 ssh2
+2026-11-14T10:00:39+0000 secarch-lab sshd[1103]: Failed password for invalid user admin from 192.0.2.10 port 41003 ssh2
+2026-11-14T10:00:42+0000 secarch-lab sshd[1104]: Invalid user admin from 192.0.2.10 port 41004
+2026-11-14T10:00:42+0000 secarch-lab sshd[1104]: Failed none for invalid user admin from 192.0.2.10 port 41004 ssh2
+2026-11-14T10:00:42+0000 secarch-lab sshd[1104]: Failed password for invalid user admin from 192.0.2.10 port 41004 ssh2
+2026-11-14T10:00:45+0000 secarch-lab sshd[1105]: Invalid user admin from 192.0.2.10 port 41005
+2026-11-14T10:00:45+0000 secarch-lab sshd[1105]: Failed none for invalid user admin from 192.0.2.10 port 41005 ssh2
+2026-11-14T10:00:45+0000 secarch-lab sshd[1105]: Failed password for invalid user admin from 192.0.2.10 port 41005 ssh2
+2026-11-14T10:00:48+0000 secarch-lab sshd[1106]: Invalid user admin from 192.0.2.10 port 41006
+2026-11-14T10:00:48+0000 secarch-lab sshd[1106]: Failed none for invalid user admin from 192.0.2.10 port 41006 ssh2
+2026-11-14T10:00:48+0000 secarch-lab sshd[1106]: Failed password for invalid user admin from 192.0.2.10 port 41006 ssh2
+2026-11-14T10:00:50+0000 secarch-lab systemd[1]: Failed to start Network Time Synchronization from 192.0.2.250 retry.
+2026-11-14T10:01:44+0000 secarch-lab sshd[1201]: Invalid user backup from 198.51.100.23 port 42001
+2026-11-14T10:01:44+0000 secarch-lab sshd[1201]: Failed password for invalid user backup from 198.51.100.23 port 42001 ssh2
+2026-11-14T10:01:48+0000 secarch-lab sshd[1202]: Invalid user ftp from 198.51.100.23 port 42002
+2026-11-14T10:01:48+0000 secarch-lab sshd[1202]: Failed password for invalid user ftp from 198.51.100.23 port 42002 ssh2
+2026-11-14T10:01:52+0000 secarch-lab sshd[1203]: Invalid user git from 198.51.100.23 port 42003
+2026-11-14T10:01:52+0000 secarch-lab sshd[1203]: Failed password for invalid user git from 198.51.100.23 port 42003 ssh2
+2026-11-14T10:01:56+0000 secarch-lab sshd[1204]: Invalid user guest from 198.51.100.23 port 42004
+2026-11-14T10:01:56+0000 secarch-lab sshd[1204]: Failed password for invalid user guest from 198.51.100.23 port 42004 ssh2
+2026-11-14T10:02:00+0000 secarch-lab sshd[1205]: Invalid user oracle from 198.51.100.23 port 42005
+2026-11-14T10:02:00+0000 secarch-lab sshd[1205]: Failed password for invalid user oracle from 198.51.100.23 port 42005 ssh2
+2026-11-14T10:02:04+0000 secarch-lab sshd[1206]: Invalid user postgres from 198.51.100.23 port 42006
+2026-11-14T10:02:04+0000 secarch-lab sshd[1206]: Failed password for invalid user postgres from 198.51.100.23 port 42006 ssh2
+2026-11-14T10:02:08+0000 secarch-lab sshd[1207]: Invalid user test from 198.51.100.23 port 42007
+2026-11-14T10:02:08+0000 secarch-lab sshd[1207]: Failed password for invalid user test from 198.51.100.23 port 42007 ssh2
+2026-11-14T10:02:12+0000 secarch-lab sshd[1208]: Invalid user ubuntu from 198.51.100.23 port 42008
+2026-11-14T10:02:12+0000 secarch-lab sshd[1208]: Failed password for invalid user ubuntu from 198.51.100.23 port 42008 ssh2
+2026-11-14T10:03:30+0000 secarch-lab sshd[1301]: Failed password for alice from 203.0.113.5 port 43001 ssh2
+2026-11-14T10:03:40+0000 secarch-lab sshd[1302]: Failed password for alice from 203.0.113.5 port 43002 ssh2
+2026-11-14T10:03:50+0000 secarch-lab sshd[1303]: Failed password for alice from 203.0.113.5 port 43003 ssh2
+2026-11-14T10:04:00+0000 secarch-lab sshd[1304]: Failed password for alice from 203.0.113.5 port 43004 ssh2
+2026-11-14T10:04:10+0000 secarch-lab sshd[1305]: Failed password for alice from 203.0.113.5 port 43005 ssh2
+2026-11-14T10:04:20+0000 secarch-lab sshd[1306]: Failed password for alice from 203.0.113.5 port 43006 ssh2
+2026-11-14T10:04:30+0000 secarch-lab sshd[1307]: Failed password for alice from 203.0.113.5 port 43007 ssh2
+2026-11-14T10:05:00+0000 secarch-lab sshd[1310]: Accepted password for alice from 203.0.113.5 port 43010 ssh2
+2026-11-14T10:06:40+0000 secarch-lab sshd[1400]: Failed password for bob from 192.0.2.77 port 44000 ssh2
+2026-11-14T10:06:50+0000 secarch-lab sshd[1401]: Accepted publickey for bob from 192.0.2.77 port 44001 ssh2: ED25519 SHA256:EXAMPLEFINGERPRINT0000000000000000000000000
+2026-11-14T10:10:02+0000 secarch-lab sshd-session[1501]: Failed password for root from 198.51.100.99 port 46001 ssh2
+2026-11-14T10:10:04+0000 secarch-lab sshd-session[1502]: Failed password for root from 198.51.100.99 port 46002 ssh2
+2026-11-14T10:10:06+0000 secarch-lab sshd-session[1503]: Failed password for root from 198.51.100.99 port 46003 ssh2
+2026-11-14T10:10:08+0000 secarch-lab sshd-session[1504]: Failed password for root from 198.51.100.99 port 46004 ssh2
+2026-11-14T10:10:10+0000 secarch-lab sshd-session[1505]: Failed password for root from 198.51.100.99 port 46005 ssh2
+2026-11-14T10:10:12+0000 secarch-lab sshd-session[1506]: Failed password for root from 198.51.100.99 port 46006 ssh2
+2026-11-14T10:10:14+0000 secarch-lab sshd-session[1507]: Failed password for root from 198.51.100.99 port 46007 ssh2
+2026-11-14T10:10:16+0000 secarch-lab sshd-session[1508]: Failed password for root from 198.51.100.99 port 46008 ssh2
+2026-11-14T10:10:18+0000 secarch-lab sshd-session[1509]: Failed password for root from 198.51.100.99 port 46009 ssh2
+2026-11-14T10:10:20+0000 secarch-lab sshd[1451]: Failed password for root from 192.0.2.88 port 45001 ssh2
+2026-11-14T10:10:20+0000 secarch-lab sshd-session[1510]: Failed password for root from 198.51.100.99 port 46010 ssh2
+2026-11-14T10:11:42+0000 secarch-lab sshd-session[1601]: Connection closed by authenticating user root 192.0.2.150 port 47001 [preauth]
+2026-11-14T10:11:42+0000 secarch-lab sshd-session[1601]: Disconnected from authenticating user root 192.0.2.150 port 47001 [preauth]
+2026-11-14T10:11:44+0000 secarch-lab sshd-session[1602]: Connection closed by authenticating user root 192.0.2.150 port 47002 [preauth]
+2026-11-14T10:11:44+0000 secarch-lab sshd-session[1602]: Disconnected from authenticating user root 192.0.2.150 port 47002 [preauth]
+2026-11-14T10:11:46+0000 secarch-lab sshd-session[1603]: Connection closed by authenticating user root 192.0.2.150 port 47003 [preauth]
+2026-11-14T10:11:46+0000 secarch-lab sshd-session[1603]: Disconnected from authenticating user root 192.0.2.150 port 47003 [preauth]
+2026-11-14T10:11:48+0000 secarch-lab sshd-session[1604]: Connection closed by authenticating user root 192.0.2.150 port 47004 [preauth]
+2026-11-14T10:11:48+0000 secarch-lab sshd-session[1604]: Disconnected from authenticating user root 192.0.2.150 port 47004 [preauth]
+2026-11-14T10:11:50+0000 secarch-lab sshd-session[1605]: Connection closed by authenticating user root 192.0.2.150 port 47005 [preauth]
+2026-11-14T10:11:50+0000 secarch-lab sshd-session[1605]: Disconnected from authenticating user root 192.0.2.150 port 47005 [preauth]
+2026-11-14T10:11:52+0000 secarch-lab sshd-session[1606]: Connection closed by authenticating user root 192.0.2.150 port 47006 [preauth]
+2026-11-14T10:11:52+0000 secarch-lab sshd-session[1606]: Disconnected from authenticating user root 192.0.2.150 port 47006 [preauth]
+2026-11-14T10:11:54+0000 secarch-lab sshd-session[1607]: Connection closed by authenticating user root 192.0.2.150 port 47007 [preauth]
+2026-11-14T10:11:54+0000 secarch-lab sshd-session[1607]: Disconnected from authenticating user root 192.0.2.150 port 47007 [preauth]
+2026-11-14T10:11:56+0000 secarch-lab sshd-session[1608]: Connection closed by authenticating user root 192.0.2.150 port 47008 [preauth]
+2026-11-14T10:11:56+0000 secarch-lab sshd-session[1608]: Disconnected from authenticating user root 192.0.2.150 port 47008 [preauth]
+2026-11-14T10:11:58+0000 secarch-lab sshd-session[1609]: Connection closed by authenticating user root 192.0.2.150 port 47009 [preauth]
+2026-11-14T10:11:58+0000 secarch-lab sshd-session[1609]: Disconnected from authenticating user root 192.0.2.150 port 47009 [preauth]
+2026-11-14T10:12:00+0000 secarch-lab sshd-session[1610]: Connection closed by authenticating user root 192.0.2.150 port 47010 [preauth]
+2026-11-14T10:12:00+0000 secarch-lab sshd-session[1610]: Disconnected from authenticating user root 192.0.2.150 port 47010 [preauth]
+2026-11-14T10:12:20+0000 secarch-lab sshd[1452]: Failed password for root from 192.0.2.88 port 45002 ssh2
+2026-11-14T10:14:20+0000 secarch-lab sshd[1453]: Failed password for root from 192.0.2.88 port 45003 ssh2
+2026-11-14T10:16:20+0000 secarch-lab sshd[1454]: Failed password for root from 192.0.2.88 port 45004 ssh2
+2026-11-14T10:18:20+0000 secarch-lab sshd[1455]: Failed password for root from 192.0.2.88 port 45005 ssh2
+2026-11-14T10:20:20+0000 secarch-lab sshd[1456]: Failed password for root from 192.0.2.88 port 45006 ssh2
+2026-11-14T10:22:20+0000 secarch-lab sshd[1457]: Failed password for root from 192.0.2.88 port 45007 ssh2
+2026-11-14T10:24:20+0000 secarch-lab sshd[1458]: Failed password for root from 192.0.2.88 port 45008 ssh2
+2026-11-14T10:26:20+0000 secarch-lab sshd[1459]: Failed password for root from 192.0.2.88 port 45009 ssh2
+2026-11-14T10:28:20+0000 secarch-lab sshd[1460]: Failed password for root from 192.0.2.88 port 45010 ssh2
+2026-11-14T10:30:20+0000 secarch-lab sshd[1461]: Failed password for root from 192.0.2.88 port 45011 ssh2
+2026-11-14T10:32:20+0000 secarch-lab sshd[1462]: Failed password for root from 192.0.2.88 port 45012 ssh2
+2026-11-14T10:33:20+0000 secarch-lab sshd[900]: Received signal 15; terminating.

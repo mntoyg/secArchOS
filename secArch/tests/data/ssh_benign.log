@@ -1,0 +1,3 @@
+2026-11-14T08:00:00+0000 secarch-lab sshd[3001]: Failed password for bob from 192.0.2.77 port 49001 ssh2
+2026-11-14T08:01:30+0000 secarch-lab sshd[3002]: Failed password for bob from 192.0.2.77 port 49002 ssh2
+2026-11-14T08:03:20+0000 secarch-lab sshd[3003]: Accepted publickey for bob from 192.0.2.77 port 49003 ssh2: ED25519 SHA256:EXAMPLEFINGERPRINT0000000000000000000000000

@@ -8,6 +8,9 @@
 *.txt       text eol=lf
 *.cpp       text eol=lf
 *.awk       text eol=lf
+*.yml       text eol=lf
+*.rules     text eol=lf
+*.log       text eol=lf
 *.h         text eol=lf
 Makefile    text eol=lf
 sshd_config text eol=lf

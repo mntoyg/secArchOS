@@ -142,7 +142,7 @@ status:
 	done
 
 CPP_SRCS := $(wildcard tools/*.cpp iso/*.cpp kernel/*.cpp repo/*.cpp desktop/*.cpp)
-SH_SRCS  := $(wildcard configs/*.sh tools/*.sh iso/*.sh kernel/*.sh repo/*.sh repo/PKGBUILDs/*/PKGBUILD desktop/*.sh)
+SH_SRCS  := $(wildcard configs/*.sh tools/*.sh iso/*.sh kernel/*.sh repo/*.sh repo/PKGBUILDs/*/PKGBUILD desktop/*.sh tests/*.sh)
 STRICT   ?= 1
 
 .PHONY: check check-cpp check-sh check-stubs
@@ -171,6 +171,10 @@ check-sh:
 	done; \
 	if [ $$fail -ne 0 ]; then printf '\033[0;31m[x]\033[0m .sh ไม่ผ่าน %s ไฟล์\n' "$$fail"; exit 1; fi
 
+.PHONY: test-detect
+test-detect:
+	@bash tests/run-detect-tests.sh
+
 check-stubs:
 	@printf '\033[0;36m[*]\033[0m ตรวจไฟล์ว่าง 0-byte\n'
 	@stubs=$$(find . -type f -empty -not -path './bin/*' -not -path './.git/*' | sort); \
@@ -195,5 +199,6 @@ help:
 	@echo "  make rebuild      clean + build ใหม่"
 	@echo "  make status       ดูสถานะ build"
 	@echo "  make check        syntax check (.cpp, .sh) + ตรวจไฟล์ว่าง (fail เมื่อพบ stub, STRICT=0 เพื่อเตือนเฉยๆ)"
+	@echo "  make test-detect  ทดสอบ detection (loganalyzer) กับ log สังเคราะห์ใน tests/data"
 	@echo "  make <toolname>   build แค่ tool เดียว"
 	@echo ""
