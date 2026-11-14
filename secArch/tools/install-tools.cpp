@@ -164,7 +164,7 @@ bool bootstrap_blackarch() {
         std::getline(std::cin, answer);
         if (answer != "yes") {
             log_warn("ยกเลิก");
-        } else if (run_cmd("bash " + script) != 0 || run_cmd("pacman -Syy --noconfirm") != 0) {
+        } else if (run_cmd("bash " + script) != 0 || run_cmd("pacman -Syu --noconfirm") != 0) {
             log_err("เพิ่ม BlackArch repo ไม่สำเร็จ");
         } else {
             ok = true;

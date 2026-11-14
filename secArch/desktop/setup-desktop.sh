@@ -42,6 +42,17 @@ require_arch() {
     command -v pacman >/dev/null 2>&1 || die "สคริปต์นี้สำหรับ Arch Linux (ไม่พบ pacman)"
 }
 
+same_file() { [ "$(sha256sum < "$1")" = "$(sha256sum < "$2")" ]; }
+
+install_file() {
+    local src="$1" dst="$2"
+    if [ -e "$dst" ]; then
+        same_file "$src" "$dst" && return 0
+        cp -a "$dst" "$dst.bak.$(date +%s)"
+    fi
+    install -Dm644 "$src" "$dst"
+}
+
 PKGS=(
     xorg-server xorg-xinit
     xfce4 xfce4-goodies
@@ -54,10 +65,8 @@ PKGS=(
 )
 
 install_packages() {
-    log "อัปเดต package database..."
-    pacman -Sy --noconfirm >/dev/null
-    log "ติดตั้ง XFCE + LightDM + themes (${#PKGS[@]} packages)..."
-    pacman -S --needed --noconfirm "${PKGS[@]}"
+    log "อัปเดตระบบและติดตั้ง XFCE + LightDM + themes (${#PKGS[@]} packages)..."
+    pacman -Syu --needed --noconfirm "${PKGS[@]}"
     ok "ติดตั้ง packages เสร็จ"
 }
 
@@ -71,26 +80,19 @@ enable_services() {
 deploy_dotfiles() {
     [ -d "$DOTFILES_DIR" ] || { warn "ไม่พบ dotfiles ที่ $DOTFILES_DIR — ข้าม"; return 0; }
     log "ติดตั้ง dotfiles ไปยัง /etc/skel และ /root..."
-    local targets=(/etc/skel /root)
-    for home in "${targets[@]}"; do
-        mkdir -p "$home"
+    local home df base
+    for home in /etc/skel /root; do
         for df in "$DOTFILES_DIR"/.[!.]* "$DOTFILES_DIR"/*; do
             { [ -f "$df" ] && [ -s "$df" ]; } || continue
-            local base; base="$(basename "$df")"
-            [ "$base" = "gtk.css" ] && continue
-            if [ -e "$home/$base" ]; then
-                cp -a "$home/$base" "$home/$base.bak.$(date +%s)"
+            base="$(basename "$df")"
+            if [ "$base" = "gtk.css" ]; then
+                install_file "$df" "$home/.config/gtk-3.0/gtk.css"
+            else
+                install_file "$df" "$home/$base"
             fi
-            cp -a "$df" "$home/$base"
         done
     done
-    if [ -s "$DOTFILES_DIR/gtk.css" ]; then
-        for home in "${targets[@]}"; do
-            mkdir -p "$home/.config/gtk-3.0"
-            cp -a "$DOTFILES_DIR/gtk.css" "$home/.config/gtk-3.0/gtk.css"
-        done
-    fi
-    ok "ติดตั้ง dotfiles เสร็จ (ของเดิม backup เป็น .bak.<timestamp>)"
+    ok "ติดตั้ง dotfiles เสร็จ (ไฟล์ที่เปลี่ยน backup เป็น .bak.<timestamp>, ไฟล์ที่เหมือนเดิมข้าม)"
 }
 
 apply_theme() {
@@ -128,7 +130,7 @@ main() {
     require_root
     require_arch
 
-    warn "สคริปต์นี้จะติดตั้ง packages และแก้ system services บนเครื่องนี้"
+    warn "สคริปต์นี้จะอัปเดตทั้งระบบ (pacman -Syu) ติดตั้ง packages และแก้ system services บนเครื่องนี้"
     confirm "ดำเนินการต่อ?" || die "ยกเลิกโดยผู้ใช้"
 
     install_packages

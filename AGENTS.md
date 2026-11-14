@@ -129,3 +129,7 @@ make <target>        # build ตัวเดียว เช่น make netscann
 - เครื่องมือที่รัน shell บางตัวแปลง `\` ใน heredoc ผิด — เขียนไฟล์ด้วย editor tool แทน heredoc เมื่อมี backslash
 - package ใน ISO ต้องมีอยู่จริงใน repo ของ Arch (เช่น `neofetch`, `arc-gtk-theme` ถูกถอดไปแล้ว) — ตรวจด้วย `pacman -Si` ก่อนเพิ่ม
 - ทิศทางเรื่อง kernel: ใช้ `linux-hardened` ไม่ดูแล custom kernel/patches เอง
+- ห้ามใช้ `pacman -Sy`/`-Syy` แล้วตามด้วย `-S` (partial upgrade ไม่รองรับบน Arch) — ใช้ `pacman -Syu --needed <pkgs>` ใน transaction เดียว
+- Arch แบบ minimal ไม่มี `cmp`/`diff` (diffutils ไม่อยู่ใน `base`) — script เปรียบเทียบไฟล์ด้วย `sha256sum` (coreutils) แทน; ถ้าใช้ `cmp` ใน `&&` ที่ไม่มีคำสั่งจะเงียบและทำให้ไม่ idempotent โดยไม่มี error
+- script deploy ไฟล์ใช้แพทเทิร์น `install_file` (ข้ามถ้าเหมือนเดิม, backup `.bak.<timestamp>` เฉพาะตอนไฟล์เปลี่ยน) เพื่อให้รันซ้ำแล้วไม่เกิด `.bak` เพิ่ม
+- ใน container `grub-mkconfig` และ `mkinitcpio -P` ใช้ไม่ได้ (ไม่มี boot device/preset) — `custom-grub.sh` ทดสอบจนถึงขั้นแก้ config ได้เท่านั้น ส่วน regenerate ต้องทดสอบใน VM

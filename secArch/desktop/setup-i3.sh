@@ -30,6 +30,17 @@ confirm() {
 require_root() { [ "$(id -u)" -eq 0 ] || die "ต้องรันด้วย root: sudo $0"; }
 require_arch() { command -v pacman >/dev/null 2>&1 || die "สคริปต์นี้สำหรับ Arch Linux"; }
 
+same_file() { [ "$(sha256sum < "$1")" = "$(sha256sum < "$2")" ]; }
+
+install_file() {
+    local src="$1" dst="$2"
+    if [ -e "$dst" ]; then
+        same_file "$src" "$dst" && return 0
+        cp -a "$dst" "$dst.bak.$(date +%s)"
+    fi
+    install -Dm644 "$src" "$dst"
+}
+
 PKGS=(
     xorg-server xorg-xinit
     i3-wm i3status i3lock
@@ -43,9 +54,8 @@ PKGS=(
 )
 
 install_packages() {
-    log "อัปเดต package database..."; pacman -Sy --noconfirm >/dev/null
-    log "ติดตั้ง i3 stack (${#PKGS[@]} packages)..."
-    pacman -S --needed --noconfirm "${PKGS[@]}"
+    log "อัปเดตระบบและติดตั้ง i3 stack (${#PKGS[@]} packages)..."
+    pacman -Syu --needed --noconfirm "${PKGS[@]}"
     ok "ติดตั้ง packages เสร็จ"
 }
 
@@ -56,12 +66,9 @@ enable_services() {
 
 write_i3_config() {
     log "เขียน i3 config เริ่มต้น..."
-    local targets=(/etc/skel /root)
-    for home in "${targets[@]}"; do
-        mkdir -p "$home/.config/i3"
-        local cfg="$home/.config/i3/config"
-        [ -f "$cfg" ] && cp -a "$cfg" "$cfg.bak.$(date +%s)"
-        cat > "$cfg" <<'I3'
+    local tmp home
+    tmp="$(mktemp)"
+    cat > "$tmp" <<'I3'
 set $mod Mod4
 font pango:JetBrains Mono 10
 floating_modifier $mod
@@ -98,20 +105,21 @@ exec --no-startup-id picom -b
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
 I3
+    for home in /etc/skel /root; do
+        install_file "$tmp" "$home/.config/i3/config"
     done
-    ok "เขียน i3 config เสร็จ (ของเดิม backup แล้ว)"
+    rm -f "$tmp"
+    ok "เขียน i3 config เสร็จ (ถ้ามีการเปลี่ยนแปลง ของเดิม backup แล้ว)"
 }
 
 deploy_dotfiles() {
     [ -d "$DOTFILES_DIR" ] || { warn "ไม่พบ dotfiles — ข้าม"; return 0; }
     log "ติดตั้ง shell dotfiles..."
+    local home df
     for home in /etc/skel /root; do
         for df in "$DOTFILES_DIR"/.[!.]*; do
             { [ -f "$df" ] && [ -s "$df" ]; } || continue
-            local base; base="$(basename "$df")"
-            [ "$base" = "gtk.css" ] && continue
-            [ -e "$home/$base" ] && cp -a "$home/$base" "$home/$base.bak.$(date +%s)"
-            cp -a "$df" "$home/$base"
+            install_file "$df" "$home/$(basename "$df")"
         done
     done
     ok "ติดตั้ง dotfiles เสร็จ"
@@ -134,7 +142,7 @@ main() {
     done
 
     banner; require_root; require_arch
-    warn "จะติดตั้ง packages และแก้ system services บนเครื่องนี้"
+    warn "จะอัปเดตทั้งระบบ (pacman -Syu) ติดตั้ง packages และแก้ system services บนเครื่องนี้"
     confirm "ดำเนินการต่อ?" || die "ยกเลิกโดยผู้ใช้"
 
     install_packages

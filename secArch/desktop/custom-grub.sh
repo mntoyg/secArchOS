@@ -36,10 +36,27 @@ confirm() {
 require_root() { [ "$(id -u)" -eq 0 ] || die "ต้องรันด้วย root: sudo $0"; }
 require_arch() { command -v pacman >/dev/null 2>&1 || die "สคริปต์นี้สำหรับ Arch Linux (ไม่พบ pacman)"; }
 
+BACKUP_SRC=""
+BACKUP_FILE=""
+
+same_file() { [ "$(sha256sum < "$1")" = "$(sha256sum < "$2")" ]; }
+
 backup() {
-    local f="$1"
-    [ -f "$f" ] && cp -a "$f" "$f.bak.$(date +%s)" && log "backup: $f -> $f.bak"
-    return 0
+    BACKUP_SRC="$1"
+    BACKUP_FILE=""
+    [ -f "$BACKUP_SRC" ] || return 0
+    BACKUP_FILE="$BACKUP_SRC.bak.$(date +%s)"
+    cp -a "$BACKUP_SRC" "$BACKUP_FILE"
+}
+
+finish_backup() {
+    [ -n "$BACKUP_FILE" ] || return 0
+    if same_file "$BACKUP_SRC" "$BACKUP_FILE"; then
+        rm -f "$BACKUP_FILE"
+    else
+        log "backup: $BACKUP_SRC -> $BACKUP_FILE"
+    fi
+    BACKUP_FILE=""
 }
 
 install_plymouth() {
@@ -120,24 +137,30 @@ configure_grub() {
     set_kv "GRUB_GFXPAYLOAD_LINUX" '"keep"'
 
     if grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULT"; then
-        local line; line="$(grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULT")"
-        [[ "$line" == *splash* ]] || sed -i -E 's|^(GRUB_CMDLINE_LINUX_DEFAULT=")([^"]*)(")|\1\2 quiet splash\3|' "$GRUB_DEFAULT"
+        local w
+        for w in quiet splash; do
+            grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULT" | grep -qw "$w" || \
+                sed -i -E "s|^(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*)(\")|\1 $w\2|" "$GRUB_DEFAULT"
+        done
+        sed -i -E 's|^(GRUB_CMDLINE_LINUX_DEFAULT=")[[:space:]]+|\1|' "$GRUB_DEFAULT"
     else
         echo 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"' >> "$GRUB_DEFAULT"
     fi
+    finish_backup
     ok "ตั้งค่า GRUB เสร็จ"
 }
 
 configure_plymouth() {
     log "ตั้งค่า plymouth theme: $PLYMOUTH_THEME..."
     backup "$MKINITCPIO"
-    if grep -qE '^HOOKS=' "$MKINITCPIO"; then
-        if ! grep -E '^HOOKS=' "$MKINITCPIO" | grep -qw plymouth; then
-            sed -i -E 's|^(HOOKS=\([^)]*\bbase\b[[:space:]]*\budev\b)|\1 plymouth|' "$MKINITCPIO"
-            grep -E '^HOOKS=' "$MKINITCPIO" | grep -qw plymouth || \
-                sed -i -E 's|^(HOOKS=\()|\1plymouth |' "$MKINITCPIO"
-        fi
+    if ! grep -qE '^HOOKS=' "$MKINITCPIO"; then
+        warn "ไม่พบ HOOKS= ใน $MKINITCPIO — เพิ่ม hook plymouth เอง (หลัง base และ udev/systemd)"
+    elif ! grep -E '^HOOKS=' "$MKINITCPIO" | grep -qw plymouth; then
+        sed -i -E 's#^(HOOKS=\([^)]*\b(udev|systemd)\b)#\1 plymouth#' "$MKINITCPIO"
+        grep -E '^HOOKS=' "$MKINITCPIO" | grep -qw plymouth || \
+            warn "ไม่พบ udev/systemd ใน HOOKS — เพิ่ม hook plymouth เอง (หลัง base และ udev/systemd)"
     fi
+    finish_backup
     if command -v plymouth-set-default-theme >/dev/null 2>&1; then
         plymouth-set-default-theme -R "$PLYMOUTH_THEME" || \
             warn "ตั้ง plymouth theme ไม่สำเร็จ (theme '$PLYMOUTH_THEME' อาจไม่มี)"
