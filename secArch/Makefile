@@ -27,7 +27,8 @@ TARGETS := \
 	$(BINDIR)/ssltls        \
 	$(BINDIR)/dnsexfil      \
 	$(BINDIR)/antiforensics \
-	$(BINDIR)/osinttimeline
+	$(BINDIR)/osinttimeline \
+	$(BINDIR)/persistwatch
 
 TRAINERS := \
 	$(BINDIR)/seclearn          \
@@ -68,6 +69,7 @@ $(BINDIR)/ssltls:         tools/ssltls.cpp          ; @echo "[BUILD] $@..."; $(C
 $(BINDIR)/dnsexfil:       tools/dnsexfil.cpp        ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/antiforensics:  tools/antiforensics.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/osinttimeline:  tools/osinttimeline.cpp   ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+$(BINDIR)/persistwatch:   tools/persistwatch.cpp    ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 
 $(BINDIR)/seclearn:          tools/seclearn.cpp          ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
 $(BINDIR)/passcrack-trainer: tools/passcrack-trainer.cpp ; @echo "[BUILD] $@..."; $(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
@@ -77,7 +79,7 @@ $(BINDIR)/forensics-trainer: tools/forensics-trainer.cpp ; @echo "[BUILD] $@..."
 
 .PHONY: install-tools toolscanner build-pkg isobuilder kconfgen thememanager
 .PHONY: passcheck netscanner exploitsugg vpnmanager loganalyzer payloadgen hashcracker
-.PHONY: wifidetect bindiff canarytoken ssltls dnsexfil antiforensics osinttimeline
+.PHONY: wifidetect bindiff canarytoken ssltls dnsexfil antiforensics osinttimeline persistwatch
 
 install-tools  : $(BINDIR)/install-tools
 toolscanner    : $(BINDIR)/toolscanner
@@ -99,6 +101,7 @@ ssltls         : $(BINDIR)/ssltls
 dnsexfil       : $(BINDIR)/dnsexfil
 antiforensics  : $(BINDIR)/antiforensics
 osinttimeline  : $(BINDIR)/osinttimeline
+persistwatch   : $(BINDIR)/persistwatch
 
 .PHONY: seclearn passcrack-trainer relearn malware-trainer forensics-trainer trainers
 seclearn          : $(BINDIR)/seclearn

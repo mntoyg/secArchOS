@@ -1,0 +1,97 @@
+title: Cron Configuration Modified
+id: 64253f76-6cce-48c9-89e7-bc899d1f8555
+name: secarch_persist_cron
+status: experimental
+description: Write or attribute change on a cron file or directory watched by the secarch_cron auditd key
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1053/003/
+tags:
+    - attack.persistence
+    - attack.execution
+    - attack.t1053.003
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        key: secarch_cron
+    condition: selection
+falsepositives:
+    - Installing or removing a package that ships cron jobs
+    - Administrator editing crontabs
+level: medium
+---
+title: Systemd Unit Created Or Modified In Local Paths
+id: 8399d7dd-a160-4a76-8792-2236fa1cbfe4
+name: secarch_persist_systemd
+status: experimental
+description: Write or attribute change under /etc/systemd, /usr/local/lib/systemd or a user systemd directory watched by the secarch_systemd auditd key
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1543/002/
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1543.002
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        key: secarch_systemd
+    condition: selection
+falsepositives:
+    - systemctl enable or disable, which creates and removes symlinks under /etc/systemd/system
+    - Package installation
+level: medium
+---
+title: Shell Startup File Modified
+id: 7a27a41e-f05d-43ce-9f57-1474d8828763
+name: secarch_persist_shellrc
+status: experimental
+description: Write or attribute change on a shell profile or rc file watched by the secarch_shellrc auditd key
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1546/004/
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546.004
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        key: secarch_shellrc
+    condition: selection
+falsepositives:
+    - Users customizing their own shell configuration
+    - Desktop setup scripts such as desktop/setup-desktop.sh
+level: medium
+---
+title: SSH Authorized Keys Or SSH RC Modified
+id: 26725429-5d4e-464b-ac64-1511edfb0cce
+name: secarch_persist_sshkey
+status: experimental
+description: Write or attribute change on an authorized_keys file or sshrc watched by the secarch_sshkey auditd key
+author: SecArch SOC
+date: 2026-11-14
+references:
+    - https://attack.mitre.org/techniques/T1098/004/
+tags:
+    - attack.persistence
+    - attack.t1098.004
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        key: secarch_sshkey
+    condition: selection
+falsepositives:
+    - The owner adding a key during setup
+level: high

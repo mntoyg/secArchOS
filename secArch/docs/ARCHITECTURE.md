@@ -39,6 +39,8 @@ secArch/
 │   ├── harden.sh         deploy sysctl / limits / sshd (/ pacman) เข้าระบบ
 │   ├── sysctl.conf  limits.conf  sshd_config  ssh_banner  pacman.conf  mirrorlist
 │   └── pacman.d/         repo เสริม: secarch.conf, blackarch.conf
+├── detections/           rule แบบพกพา (sigma/) — ดู AGENTS.md หัวข้อ Detection engineering
+├── tests/                run-detect-tests.sh + data/ (log สังเคราะห์)
 ├── desktop/
 │   ├── dotfiles/         .zshrc .bashrc .vimrc .tmux.conf gtk.css
 │   ├── setup-desktop.sh  ติดตั้ง XFCE + LightDM + themes (setup-xfce.sh ส่งต่อมาที่นี่)
@@ -83,7 +85,8 @@ secArch/
 ## 4. Build System
 
 ```
-make              → build 20 tools + 5 trainers → ./bin/
+make              → build 21 tools + 5 trainers → ./bin/
+make test-detect  → ทดสอบ detection (loganalyzer, persistwatch) กับข้อมูลสังเคราะห์ใน tests/
 make <tool>       → build เฉพาะตัว
 make trainers     → build เฉพาะ trainer
 make check        → syntax check .cpp (g++ -fsyntax-only), bash -n ทุก .sh/PKGBUILD, ตรวจไฟล์ว่าง 0-byte

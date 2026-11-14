@@ -36,6 +36,7 @@ TOOLS=(
     "hashcracker|Hash Cracker|Password|crack hash (wrapper)"
     "passcheck|Password Checker|Password|ตรวจความแข็งแรงรหัสผ่าน"
     "loganalyzer|Log Analyzer|Forensics|วิเคราะห์ log ระบบ"
+    "persistwatch|Persistence Watch|Forensics|ตรวจ persistence (cron, systemd, shell rc)"
     "bindiff|Binary Diff|Forensics|เปรียบเทียบไฟล์ binary"
     "canarytoken|Canary Token|Forensics|สร้าง canary token"
     "antiforensics|Anti-Forensics|Forensics|เครื่องมือ anti-forensics"

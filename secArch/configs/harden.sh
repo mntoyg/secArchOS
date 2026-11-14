@@ -10,10 +10,12 @@ LIMITS_DST="/etc/security/limits.d/99-secarch.conf"
 SSH_DROPIN="/etc/ssh/sshd_config.d/00-secarch.conf"
 SSH_BANNER="/etc/ssh/banner"
 PACMAN_DST="/etc/pacman.conf"
+AUDIT_DST="/etc/audit/rules.d/99-secarch.rules"
 
 ASSUME_YES=0
 DRY_RUN=0
 WITH_PACMAN=0
+WITH_AUDIT=0
 WITH_SSH=1
 FAILED=0
 CHANGED=0
@@ -171,6 +173,64 @@ deploy_pacman() {
     install_file "$SCRIPT_DIR/pacman.conf" "$PACMAN_DST" 644 || return 1
 }
 
+audit_homes() {
+    local h
+    [ -d /root ] && printf '/root\n'
+    for h in /home/*; do
+        if [ -d "$h" ] && [ ! -L "$h" ]; then printf '%s\n' "$h"; fi
+    done
+    return 0
+}
+
+build_audit_rules() {
+    local out="$1" line path home f
+    : > "$out"
+    while IFS= read -r line; do
+        path="$(printf '%s\n' "$line" | awk '$1 == "-w" {print $2}')"
+        if [ -n "$path" ] && [ -e "$path" ]; then printf '%s\n' "$line" >> "$out"; fi
+    done < "$SCRIPT_DIR/audit.rules"
+    while IFS= read -r home; do
+        for f in .bashrc .bash_profile .bash_login .profile .zshrc .zshenv .zprofile .zlogin; do
+            if [ -f "$home/$f" ]; then printf -- '-w %s/%s -p wa -k secarch_shellrc\n' "$home" "$f" >> "$out"; fi
+        done
+        if [ -f "$home/.ssh/authorized_keys" ]; then
+            printf -- '-w %s/.ssh/authorized_keys -p wa -k secarch_sshkey\n' "$home" >> "$out"
+        fi
+        if [ -d "$home/.config/systemd/user" ]; then
+            printf -- '-w %s/.config/systemd/user -p wa -k secarch_systemd\n' "$home" >> "$out"
+        fi
+    done < <(audit_homes)
+}
+
+deploy_audit() {
+    log "auditd: persistence watch rules"
+    if ! command -v auditctl >/dev/null 2>&1; then
+        warn "ไม่พบ auditctl (pacman -S audit) — ข้ามส่วน auditd"
+        return 0
+    fi
+    local tmp; tmp="$(mktemp)"
+    TMP_FILES+=("$tmp")
+    build_audit_rules "$tmp"
+    log "สร้าง rule $(wc -l < "$tmp") บรรทัด (เฉพาะ path ที่มีอยู่จริง)"
+
+    install_file "$tmp" "$AUDIT_DST" 640 || return 1
+    local changed="$CHANGED" backup="$BACKUP_PATH"
+    if [ "$DRY_RUN" -eq 1 ]; then return 0; fi
+
+    if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet auditd.service 2>/dev/null; then
+        if augenrules --load >/dev/null 2>&1; then
+            ok "โหลด audit rules สำเร็จ (ดูผล: ausearch -k secarch_cron -i)"
+        else
+            warn "augenrules --load ล้มเหลว — คืนค่า $AUDIT_DST"
+            rollback_file "$AUDIT_DST" "$changed" "$backup"
+            return 1
+        fi
+    else
+        log "auditd ยังไม่ทำงาน — เปิดด้วย: systemctl enable --now auditd (rules จะถูกโหลดตอนเริ่ม)"
+    fi
+    log "path ที่ยังไม่มีตอนนี้ (เช่น /etc/cron.d ก่อนติดตั้ง cronie) จะไม่ถูก watch จนกว่าจะรันสคริปต์นี้ใหม่"
+}
+
 usage() {
     cat <<EOF
 ${BOLD}Usage:${RESET} sudo $0 [options]
@@ -178,6 +238,7 @@ ${BOLD}Usage:${RESET} sudo $0 [options]
   -y, --yes       ไม่ถามยืนยัน
   -n, --dry-run   แสดงสิ่งที่จะทำโดยไม่แก้ระบบ (ไม่ต้อง root)
   --pacman        แทนที่ /etc/pacman.conf ด้วย configs/pacman.conf (ปิดไว้เป็นค่าเริ่มต้น)
+  --audit         ติดตั้ง auditd rules สำหรับ persistence (/etc/audit/rules.d/99-secarch.rules) ต้องมีแพ็กเกจ audit
   --no-ssh        ข้ามส่วน sshd
   -h, --help      แสดง help
 
@@ -193,6 +254,7 @@ main() {
             -y|--yes) ASSUME_YES=1 ;;
             -n|--dry-run) DRY_RUN=1 ;;
             --pacman) WITH_PACMAN=1 ;;
+            --audit) WITH_AUDIT=1 ;;
             --no-ssh) WITH_SSH=0 ;;
             -h|--help) usage; exit 0 ;;
             *) die "ไม่รู้จัก option: $1" ;;
@@ -207,7 +269,7 @@ main() {
     if [ "$DRY_RUN" -eq 1 ]; then
         warn "โหมด dry-run: จะไม่แก้ไขระบบ"
     else
-        warn "สคริปต์นี้จะแก้ config ระบบ: sysctl, limits$([ "$WITH_SSH" -eq 1 ] && printf ', sshd')$([ "$WITH_PACMAN" -eq 1 ] && printf ', pacman.conf')"
+        warn "สคริปต์นี้จะแก้ config ระบบ: sysctl, limits$([ "$WITH_SSH" -eq 1 ] && printf ', sshd')$([ "$WITH_PACMAN" -eq 1 ] && printf ', pacman.conf')$([ "$WITH_AUDIT" -eq 1 ] && printf ', auditd rules')"
         confirm "ดำเนินการต่อ?" || die "ยกเลิกโดยผู้ใช้"
     fi
 
@@ -215,6 +277,7 @@ main() {
     deploy_limits || FAILED=1
     if [ "$WITH_SSH" -eq 1 ]; then deploy_ssh || FAILED=1; fi
     if [ "$WITH_PACMAN" -eq 1 ]; then deploy_pacman || FAILED=1; fi
+    if [ "$WITH_AUDIT" -eq 1 ]; then deploy_audit || FAILED=1; fi
 
     printf '\n'
     if [ "$FAILED" -eq 1 ]; then

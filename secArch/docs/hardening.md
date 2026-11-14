@@ -201,6 +201,13 @@ sudo ./bin/dnsexfil --live eth0
 # วิเคราะห์ log หา brute force
 sudo ./bin/loganalyzer --auth
 
+# บันทึก baseline ของ persistence แล้วตรวจการเปลี่ยนแปลง (cron, systemd, shell rc, ssh keys)
+sudo ./bin/persistwatch --baseline
+sudo ./bin/persistwatch --check
+
+# ติดตั้ง auditd rules สำหรับ persistence (ต้องมีแพ็กเกจ audit)
+sudo ./configs/harden.sh --audit
+
 # ตรวจจับ anti-forensics techniques
 sudo ./bin/antiforensics --all
 
@@ -247,5 +254,6 @@ sudo nft list ruleset
 - [ ] ตั้งค่า fail2ban สำหรับ SSH brute force protection
 - [ ] Disable unused services (`systemctl list-unit-files --state=enabled`)
 - [ ] ตรวจสอบ SUID/SGID binaries ที่ไม่จำเป็น (`find / -perm -4000`)
-- [ ] เปิด audit logging (`auditd`)
+- [ ] เปิด audit logging (`auditd`): `pacman -S audit`, `harden.sh --audit`, `systemctl enable --now auditd`
+- [ ] บันทึก baseline ด้วย `persistwatch --baseline` และตรวจเป็นระยะด้วย `--check`
 - [ ] ตั้งค่า automatic security updates

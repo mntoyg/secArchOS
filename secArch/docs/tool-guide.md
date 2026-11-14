@@ -34,7 +34,8 @@ make
 | `wifidetect` | ตรวจจับ WiFi deauth |
 | `passcheck` | ตรวจความแข็งแรงของรหัสผ่าน |
 | `vpnmanager` | จัดการ VPN |
-| `loganalyzer` | วิเคราะห์ log |
+| `loganalyzer` | วิเคราะห์ log และตรวจ SSH brute force / spraying / success-after-failures (ดู `docs/detections/ssh-bruteforce.md`) |
+| `persistwatch` | baseline และตรวจการเปลี่ยนแปลง persistence: cron, systemd, shell rc, ssh keys (ดู `docs/detections/persistence.md`) |
 | `bindiff` | เปรียบเทียบ binary |
 | `ssltls` | ตรวจ SSL/TLS |
 | `dnsexfil` | ตรวจจับ DNS exfiltration |

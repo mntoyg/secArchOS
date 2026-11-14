@@ -55,7 +55,8 @@ secArch/
 | `wifidetect`    | wireless detection |
 | `passcheck`     | password strength checker |
 | `vpnmanager`    | VPN manager |
-| `loganalyzer`   | log analyzer |
+| `loganalyzer`   | log analyzer + SSH brute force / spraying detection (journald) |
+| `persistwatch`  | persistence baseline + detection (cron, systemd, shell rc, ssh keys) |
 | `bindiff`       | binary diff |
 | `ssltls`        | SSL/TLS inspector |
 | `dnsexfil`      | DNS exfiltration detector/demo |
