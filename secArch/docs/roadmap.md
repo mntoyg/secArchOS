@@ -210,4 +210,4 @@
 2. สลับ kernel ใน ISO เป็น `linux-hardened` และตั้ง `graphical.target` + autologin ถ้าต้องการ desktop ทันที
 3. แก้รายการ `tools/toollist.txt`: ชื่อ package ที่ผิด และตัดสินใจนโยบาย BlackArch (รวม/แยก)
 4. ทดสอบ `build-pkg --sign` พร้อม keyring ของโปรเจกต์ (`secarch-keyring`)
-5. ~~เพิ่ม CI (รัน `make check` อัตโนมัติ)~~ — เพิ่มแล้วที่ `.github/workflows/ci.yml` (รอยืนยันผลรันบน GitHub)
+5. ~~เพิ่ม CI (รัน `make check` อัตโนมัติ)~~ — เพิ่มแล้วที่ `.github/workflows/ci.yml` (รันผ่านทั้ง 2 job บน GitHub แล้ว)
