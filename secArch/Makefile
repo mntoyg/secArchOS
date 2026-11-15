@@ -147,9 +147,10 @@ status:
 CPP_SRCS := $(wildcard tools/*.cpp iso/*.cpp kernel/*.cpp repo/*.cpp desktop/*.cpp)
 SH_SRCS  := $(wildcard configs/*.sh tools/*.sh iso/*.sh kernel/*.sh repo/*.sh repo/PKGBUILDs/*/PKGBUILD desktop/*.sh tests/*.sh)
 STRICT   ?= 1
+REQUIRE_SHELLCHECK ?= 0
 
-.PHONY: check check-cpp check-sh check-stubs
-check: check-cpp check-sh check-stubs
+.PHONY: check check-cpp check-sh check-shellcheck check-stubs
+check: check-cpp check-sh check-shellcheck check-stubs
 	@printf '\033[0;32m[+]\033[0m make check เสร็จสิ้น\n'
 
 check-cpp: $(TOOLLIST_INC)
@@ -173,6 +174,24 @@ check-sh:
 		fi; \
 	done; \
 	if [ $$fail -ne 0 ]; then printf '\033[0;31m[x]\033[0m .sh ไม่ผ่าน %s ไฟล์\n' "$$fail"; exit 1; fi
+
+check-shellcheck:
+	@if ! command -v shellcheck >/dev/null 2>&1; then \
+		if [ "$(REQUIRE_SHELLCHECK)" = "1" ]; then \
+			printf '\033[0;31m[x]\033[0m ไม่พบ shellcheck (REQUIRE_SHELLCHECK=1)\n'; exit 1; \
+		fi; \
+		printf '\033[1;33m[!]\033[0m ไม่พบ shellcheck — ข้ามขั้นนี้ (ติดตั้งด้วย pacman -S shellcheck)\n'; exit 0; \
+	fi; \
+	printf '\033[0;36m[*]\033[0m shellcheck: %s ไฟล์\n' "$(words $(SH_SRCS))"; \
+	fail=0; for f in $(SH_SRCS); do \
+		case $$f in */PKGBUILD) skip="-e SC2034,SC2154" ;; *) skip="" ;; esac; \
+		if shellcheck -s bash -S warning $$skip $$f; then \
+			printf '  \033[0;32m[+]\033[0m %s\n' "$$f"; \
+		else \
+			printf '  \033[0;31m[x]\033[0m %s\n' "$$f"; fail=$$((fail+1)); \
+		fi; \
+	done; \
+	if [ $$fail -ne 0 ]; then printf '\033[0;31m[x]\033[0m shellcheck ไม่ผ่าน %s ไฟล์\n' "$$fail"; exit 1; fi
 
 .PHONY: test-detect
 test-detect:
@@ -201,7 +220,8 @@ help:
 	@echo "  make clean        ลบ ./bin/"
 	@echo "  make rebuild      clean + build ใหม่"
 	@echo "  make status       ดูสถานะ build"
-	@echo "  make check        syntax check (.cpp, .sh) + ตรวจไฟล์ว่าง (fail เมื่อพบ stub, STRICT=0 เพื่อเตือนเฉยๆ)"
+	@echo "  make check        syntax check (.cpp, .sh) + shellcheck + ตรวจไฟล์ว่าง (fail เมื่อพบ stub, STRICT=0 เพื่อเตือนเฉยๆ)"
+	@echo "                    REQUIRE_SHELLCHECK=1 ให้ fail ถ้าไม่มี shellcheck (ใช้ใน CI)"
 	@echo "  make test-detect  ทดสอบ detection (loganalyzer) กับ log สังเคราะห์ใน tests/data"
 	@echo "  make <toolname>   build แค่ tool เดียว"
 	@echo ""

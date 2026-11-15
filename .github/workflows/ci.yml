@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ubuntu:
+    name: check and build (ubuntu)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: secArch
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential shellcheck
+      - name: Static checks
+        run: make check REQUIRE_SHELLCHECK=1
+      - name: Build all
+        run: make -j"$(nproc)" all
+      - name: Smoke test --help
+        run: |
+          fail=0
+          for b in bin/*; do
+            [ -f "$b" ] && [ -x "$b" ] || continue
+            if timeout 10 "$b" --help >/dev/null 2>&1; then
+              echo "ok   $b"
+            else
+              echo "FAIL $b"; fail=1
+            fi
+          done
+          exit "$fail"
+      - name: Detection tests
+        run: make test-detect LOGANALYZER="$PWD/bin/loganalyzer"
+
+  arch:
+    name: package build (archlinux)
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: Install toolchain
+        run: pacman -Syu --noconfirm --needed base-devel git shellcheck
+      - uses: actions/checkout@v4
+      - name: Static checks
+        working-directory: secArch
+        run: make check REQUIRE_SHELLCHECK=1
+      - name: Build all
+        working-directory: secArch
+        run: make -j"$(nproc)" all
+      - name: Build secarch-tools package as non-root
+        run: |
+          useradd -m builder
+          chown -R builder "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE/secArch' && ./bin/build-pkg --build secarch-tools"
+      - name: Verify package
+        working-directory: secArch
+        run: |
+          pkg="$(find repo -name 'secarch-tools-*.pkg.tar.*' ! -name '*.sig' | head -n1)"
+          test -n "$pkg"
+          echo "package: $pkg"
+          pacman -U --noconfirm "$pkg"
+          secarch-passcheck --help >/dev/null
+          test -x /usr/bin/secarch-harden

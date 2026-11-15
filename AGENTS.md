@@ -98,6 +98,13 @@ make <target>        # build ตัวเดียว เช่น make netscann
 ซึ่ง **fail เมื่อพบ stub** (ใช้ `STRICT=0` เพื่อเตือนเฉยๆ) — ห้าม commit ไฟล์ว่าง ไฟล์ที่เกิดจากการ generate
 (`kernel/config-secarch`, `iso/profiledef.sh`, `repo/*.db`) ไม่ถูก track จนกว่าจะมีเนื้อหาจริง
 
+`make check` รัน `shellcheck -S warning` ด้วย (ข้ามพร้อมคำเตือนถ้าไม่มี shellcheck; ใน CI ใช้ `REQUIRE_SHELLCHECK=1` เพื่อบังคับ)
+PKGBUILD ข้าม SC2034/SC2154 เพราะตัวแปรถูกใช้โดย makepkg — script ใหม่ห้ามประกาศตัวแปรที่ไม่ได้ใช้
+
+**CI** (`.github/workflows/ci.yml`): job `ubuntu` รัน `make check`, `make all`, `--help` ทุก binary, `make test-detect`;
+job `arch` (container `archlinux`) รัน `make check`, `make all`, build `secarch-tools` ด้วย `build-pkg` แบบ non-root แล้ว `pacman -U` ตรวจ
+ทดสอบ CI เบื้องต้นใน container ด้วยคำสั่งเดียวกับ job ได้ และตรวจ workflow ด้วย `actionlint`
+
 ---
 
 ## 5. Git Workflow

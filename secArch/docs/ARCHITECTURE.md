@@ -89,14 +89,15 @@ make              → build 21 tools + 5 trainers → ./bin/
 make test-detect  → ทดสอบ detection (loganalyzer, persistwatch) กับข้อมูลสังเคราะห์ใน tests/
 make <tool>       → build เฉพาะตัว
 make trainers     → build เฉพาะ trainer
-make check        → syntax check .cpp (g++ -fsyntax-only), bash -n ทุก .sh/PKGBUILD, ตรวจไฟล์ว่าง 0-byte
+make check        → syntax check .cpp (g++ -fsyntax-only), bash -n + shellcheck ทุก .sh/PKGBUILD, ตรวจไฟล์ว่าง 0-byte
 make status       → ดูว่า binary ไหน build แล้ว
 make install      → คัดลอกไป /usr/local/bin/secarch-<tool>
 make clean        → ลบ ./bin/
 ```
 
 - คอมไพเลอร์: `g++ -std=c++17 -Wall -Wextra -O2`
-- `make check` fail เมื่อพบไฟล์ว่าง (`STRICT=0` เพื่อให้เตือนเฉยๆ)
+- `make check` fail เมื่อพบไฟล์ว่าง (`STRICT=0` เพื่อให้เตือนเฉยๆ) และ fail เมื่อ shellcheck พบ warning (`REQUIRE_SHELLCHECK=1` ให้ fail ถ้าไม่มี shellcheck)
+- CI: `.github/workflows/ci.yml` รันบน push ไป `main` และ pull request — job `ubuntu` (check, build, `--help`, test-detect) และ job `arch` (check, build, build/ติดตั้ง package `secarch-tools` แบบ non-root)
 - `bin/.gen/toollist.inc` ถูกสร้างจาก `tools/toollist.txt` และ build ล้มถ้ามีบรรทัดผิดรูปแบบ
 - `make BINDIR=<dir>` ย้ายตำแหน่ง output (PKGBUILD ใช้ตัวนี้)
 - tools ใช้ POSIX API — target คือ Linux/WSL (บน Windows ใช้ g++ ได้เฉพาะ syntax check)

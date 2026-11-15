@@ -4,7 +4,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BIN="$PROJECT_DIR/bin/build-pkg"
 
-CYAN=$'\033[0;36m'; GREEN=$'\033[0;32m'; RED=$'\033[0;31m'; RESET=$'\033[0m'
+CYAN=$'\033[0;36m'; RED=$'\033[0;31m'; RESET=$'\033[0m'
 log(){ printf '%s[*]%s %s\n' "$CYAN" "$RESET" "$1"; }
 die(){ printf '%s[x]%s %s\n' "$RED" "$RESET" "$1" >&2; exit 1; }
 
