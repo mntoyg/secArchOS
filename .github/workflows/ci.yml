@@ -72,3 +72,12 @@ jobs:
           pacman -U --noconfirm "$pkg"
           secarch-passcheck --help >/dev/null
           test -x /usr/bin/secarch-harden
+      - name: Assemble ISO profile
+        working-directory: secArch
+        run: |
+          pacman -S --noconfirm --needed archiso
+          su builder -c "cd '$GITHUB_WORKSPACE/secArch' && ./bin/build-pkg --add-repo secarch-tools"
+          ./bin/isobuilder --prepare
+          grep -qx secarch-tools build/iso-profile/packages.x86_64
+          grep -q '^\[secarch\]' build/iso-profile/pacman.conf
+          grep -q '^iso_name="secarch"' build/iso-profile/profiledef.sh

@@ -50,7 +50,7 @@ secArch/
 │   └── thememanager.cpp  จัดการ theme
 ├── iso/
 │   ├── isobuilder.cpp    assemble archiso profile + เรียก mkarchiso
-│   ├── build-iso.sh      wrapper (prepare แล้ว build)
+│   ├── build-iso.sh      `make iso`: build-pkg (user) → isobuilder --prepare/--build (root)
 │   ├── packages.x86_64   รายการ package เสริมของ SecArch (รวมกับ releng ตอน prepare)
 │   └── airootfs/         overlay ที่ทับลง rootfs ของ live ISO (hostname, motd)
 ├── kernel/
@@ -127,6 +127,8 @@ iso/packages.x86_64 (รวม, ไม่ซ้ำ) ─┼─ isobuilder --prepa
 iso/airootfs/ + dotfiles ──────────┤
 repo/secarch.db.tar.gz (ถ้ามี) ────┘  → เพิ่ม [secarch] repo และ package secarch-tools
 ```
+คำสั่งเดียว: `make iso` (build package แบบ user ปกติ แล้ว prepare/build ด้วย sudo) work dir ตั้งด้วย `--work`/`SECARCH_WORK`
+`[secarch]` ใน `pacman.conf` ของ profile ใช้ตอน build เท่านั้น ไม่ถูกคัดลอกเข้า live system
 profile ของ releng เป็นฐาน (boot config, bootmodes) แก้เฉพาะชื่อ/label/publisher `--flash` รับเฉพาะดิสก์ทั้งก้อนที่ไม่ได้ mount
 
 ### 5.4 Hardening

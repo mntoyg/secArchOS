@@ -78,13 +78,25 @@ sudo ./configs/harden.sh
 
 build ISO บน Arch Linux (ต้องมี `archiso` และใช้ root) ผ่านการ build จริงใน container แล้ว แต่ **ยังไม่เคย boot ทดสอบ** ให้ทดสอบใน VM/QEMU ก่อนเสมอ
 
+คำสั่งเดียว (รันเป็น user ปกติ จะเรียก `sudo` เฉพาะขั้นที่ต้องใช้ root; ต้องมี `base-devel` และพื้นที่ว่างอย่างน้อย 8 GB):
+
 ```bash
-sudo pacman -S archiso
+sudo pacman -S --needed base-devel archiso
+make iso
+make iso ISO_ARGS="-y --work /mnt/disk/secarch-work"
+sudo ./bin/isobuilder --flash /dev/sdX
+```
+
+`make iso` = build `secarch-tools` (makepkg ห้ามรันเป็น root) → `build-pkg --add-repo` → `isobuilder --prepare` → `isobuilder --build` แล้วคืนสิทธิ์ `build/iso-out/` ให้ผู้ใช้
+`ISO_ARGS` รับ `-y` (ไม่ถามยืนยัน), `--skip-pkg` (ใช้ repo เดิม), `--work <dir>` (โฟลเดอร์ทำงานของ mkarchiso ค่าเริ่มต้น `/var/tmp/secarch-work` หรือ env `SECARCH_WORK`; ชื่อโฟลเดอร์ต้องมีคำว่า `secarch` เพราะถูกลบทุกครั้งที่ build)
+
+ถ้าต้องการแยกทีละขั้น:
+
+```bash
 ./bin/build-pkg --build secarch-tools
 ./bin/build-pkg --add-repo secarch-tools
 sudo ./bin/isobuilder --prepare
 sudo ./bin/isobuilder --build
-sudo ./bin/isobuilder --flash /dev/sdX
 ```
 
 - `--prepare` สร้าง profile ที่ `build/iso-profile` จาก archiso `releng` แล้ว overlay ทับด้วย `iso/packages.x86_64`, `iso/airootfs/` และ dotfiles

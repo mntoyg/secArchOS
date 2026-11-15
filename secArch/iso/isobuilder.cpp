@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <system_error>
 #include <cstdlib>
+#include <cstddef>
 #include <cctype>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -21,7 +22,9 @@ const std::string BOLD   = "\033[1m";
 const std::string RESET  = "\033[0m";
 
 const fs::path RELENG = "/usr/share/archiso/configs/releng";
-const fs::path WORK_DIR = "/tmp/secarch-work";
+const char* DEFAULT_WORK_DIR = "/var/tmp/secarch-work";
+
+fs::path WORK_DIR;
 
 fs::path ROOT;
 
@@ -121,7 +124,19 @@ void print_help(const std::string& prog) {
               << "  --flash <dev>   เขียน ISO ลง USB (ระบุทั้งดิสก์ เช่น /dev/sdb)\n"
               << "  --clean         ลบ profile, work และ output\n"
               << "  --info          แสดงข้อมูล profile\n"
+              << "  --work <dir>    โฟลเดอร์ทำงานของ mkarchiso (ค่าเริ่มต้น " << DEFAULT_WORK_DIR << ", หรือ env SECARCH_WORK)\n"
+              << "                  ต้องเป็น path เต็มที่ชื่อโฟลเดอร์มีคำว่า secarch เพราะ --build และ --clean จะลบทิ้ง\n"
               << "  --help          แสดง help\n\n";
+}
+
+bool valid_work_dir(const fs::path& p) {
+    if (!p.is_absolute()) return false;
+    fs::path norm = p.lexically_normal();
+    if (norm.filename().empty()) norm = norm.parent_path();
+    size_t depth = 0;
+    for (const auto& part : norm.relative_path()) { (void)part; depth++; }
+    if (depth < 2) return false;
+    return norm.filename().string().find("secarch") != std::string::npos;
 }
 
 bool patch_profiledef(const fs::path& profile) {
@@ -363,9 +378,26 @@ void show_info() {
 
 int main(int argc, char* argv[]) {
     print_banner();
-    if (argc < 2) { print_help(argv[0]); return 0; }
-    std::string arg = argv[1];
+
+    std::vector<std::string> args(argv + 1, argv + argc);
+    const char* env_work = std::getenv("SECARCH_WORK");
+    WORK_DIR = (env_work && *env_work) ? env_work : DEFAULT_WORK_DIR;
+    for (size_t i = 0; i < args.size();) {
+        if (args[i] != "--work") { i++; continue; }
+        if (i + 1 >= args.size()) { log_err("ระบุ path: --work <dir>"); return 1; }
+        WORK_DIR = args[i + 1];
+        args.erase(args.begin() + static_cast<std::ptrdiff_t>(i), args.begin() + static_cast<std::ptrdiff_t>(i) + 2);
+    }
+
+    if (args.empty()) { print_help(argv[0]); return 0; }
+    std::string arg = args[0];
     if (arg == "--help" || arg == "-h") { print_help(argv[0]); return 0; }
+
+    if (!valid_work_dir(WORK_DIR)) {
+        log_err("--work ไม่ถูกต้อง: " + WORK_DIR.string() + " (ต้องเป็น path เต็ม ลึกอย่างน้อย 2 ระดับ และชื่อโฟลเดอร์มีคำว่า secarch)");
+        return 1;
+    }
+    WORK_DIR = WORK_DIR.lexically_normal();
 
     if (!find_root()) {
         log_err("ไม่พบโฟลเดอร์โปรเจกต์ (iso/packages.x86_64) — รันจาก secArch/ หรือใช้ bin/isobuilder ใน secArch/");
@@ -377,8 +409,8 @@ int main(int argc, char* argv[]) {
     if (arg == "--clean")   { clean_build(); return 0; }
     if (arg == "--info")    { show_info(); return 0; }
     if (arg == "--flash") {
-        if (argc < 3) { log_err("ระบุ device: --flash /dev/sdb"); return 1; }
-        return flash_usb(argv[2]) ? 0 : 1;
+        if (args.size() < 2) { log_err("ระบุ device: --flash /dev/sdb"); return 1; }
+        return flash_usb(args[1]) ? 0 : 1;
     }
     log_err("ไม่รู้จัก option: " + arg);
     return 1;

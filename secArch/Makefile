@@ -136,6 +136,12 @@ clean:
 .PHONY: rebuild
 rebuild: clean all
 
+ISO_ARGS ?=
+
+.PHONY: iso
+iso:
+	@bash iso/build-iso.sh $(ISO_ARGS)
+
 .PHONY: status
 status:
 	@echo "SecArch Build Status ($(words $(TARGETS)) tools + $(words $(TRAINERS)) trainers):"
@@ -219,6 +225,7 @@ help:
 	@echo "  make uninstall    ลบออกจาก /usr/local/bin"
 	@echo "  make clean        ลบ ./bin/"
 	@echo "  make rebuild      clean + build ใหม่"
+	@echo "  make iso          build package + ISO ครบวงจร (ISO_ARGS=\"-y --work /path/secarch-work --skip-pkg\")"
 	@echo "  make status       ดูสถานะ build"
 	@echo "  make check        syntax check (.cpp, .sh) + shellcheck + ตรวจไฟล์ว่าง (fail เมื่อพบ stub, STRICT=0 เพื่อเตือนเฉยๆ)"
 	@echo "                    REQUIRE_SHELLCHECK=1 ให้ fail ถ้าไม่มี shellcheck (ใช้ใน CI)"
