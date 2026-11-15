@@ -76,7 +76,10 @@ sudo ./configs/harden.sh
 
 ## Live ISO
 
-build ISO บน Arch Linux (ต้องมี `archiso` และใช้ root) ผ่านการ build จริงใน container แล้ว แต่ **ยังไม่เคย boot ทดสอบ** ให้ทดสอบใน VM/QEMU ก่อนเสมอ
+build ISO บน Arch Linux (ต้องมี `archiso` และใช้ root) ผ่านการ build จริงใน container และ boot ทดสอบใน QEMU (ไม่มี KVM) แล้ว แต่ **ยังไม่ได้ทดสอบบน hardware จริงหรือ UEFI** ให้ทดสอบใน VM ก่อนเสมอ
+
+live ISO เปิดเข้า XFCE โดย autologin เป็นผู้ใช้ `secarch` (ไม่มี password, `sudo` ไม่ถามรหัสผ่านเฉพาะใน live) มี NetworkManager จัดการเครือข่าย
+และไม่เปิด `sshd` ไว้ (สั่ง `sudo systemctl start sshd` เองถ้าต้องการ — ตั้ง password ให้ผู้ใช้ก่อน เพราะบัญชีไม่มี password) การตั้งค่า service อยู่ที่ `iso/services.txt`
 
 คำสั่งเดียว (รันเป็น user ปกติ จะเรียก `sudo` เฉพาะขั้นที่ต้องใช้ root; ต้องมี `base-devel` และพื้นที่ว่างอย่างน้อย 8 GB):
 

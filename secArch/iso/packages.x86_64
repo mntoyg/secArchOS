@@ -14,7 +14,6 @@ mkinitcpio-archiso
 grub
 efibootmgr
 syslinux
-plymouth
 
 # --- network ---
 networkmanager

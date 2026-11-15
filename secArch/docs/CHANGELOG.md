@@ -60,7 +60,7 @@
 | Configs + `harden.sh` | ✅ ตรวจใน container Arch (ยังไม่ทดสอบบน Arch ที่มี systemd) |
 | Package repo `secarch-tools` | ✅ build, repo-add, `pacman -S` จาก repo ท้องถิ่น (ยังไม่ทดสอบ `--sign`) |
 | Live ISO build | ✅ `mkarchiso` ได้ ISO 2.0 GB ใน container Arch |
-| Live ISO boot | ❌ ยังไม่เคยทดสอบ boot |
+| Live ISO boot | ⏳ boot ถึง XFCE autologin ใน QEMU (TCG) ใน container แล้ว ยังไม่ทดสอบ UEFI/KVM/hardware จริง |
 | Desktop scripts (setup/menu/grub/i3) | ⏳ `bash -n` ผ่าน ยังไม่ทดสอบบน Arch จริง |
 | Reference data | ✅ `toollist.txt` (71 รายการ) แต่ 22 รายการไม่อยู่ใน repo ทางการของ Arch |
 | Docs (README/ARCHITECTURE/CHANGELOG/roadmap/hardening/install/tool/contributing) | ✅ sync กับ repo แล้ว |
@@ -73,6 +73,6 @@
 ## Next
 
 1. boot ISO ใน QEMU/VM และทดสอบ `desktop/*.sh`, `harden.sh` บน Arch ที่มี systemd จริง
-2. สลับ kernel ใน ISO เป็น `linux-hardened`; ตั้ง `graphical.target` + autologin ถ้าต้องการ desktop ทันที
+2. สลับ kernel ใน ISO เป็น `linux-hardened` (`graphical.target` + autologin ทำแล้วใน Phase 14 step 4)
 3. แก้ชื่อ package ใน `tools/toollist.txt` และตัดสินใจนโยบาย BlackArch
 4. ทดสอบ `build-pkg --sign` พร้อม `secarch-keyring`; เพิ่ม CI สำหรับ `make check`

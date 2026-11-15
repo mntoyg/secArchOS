@@ -81,3 +81,14 @@ jobs:
           grep -qx secarch-tools build/iso-profile/packages.x86_64
           grep -q '^\[secarch\]' build/iso-profile/pacman.conf
           grep -q '^iso_name="secarch"' build/iso-profile/profiledef.sh
+          S=build/iso-profile/airootfs/etc/systemd/system
+          test -L "$S/display-manager.service"
+          test -L "$S/multi-user.target.wants/NetworkManager.service"
+          test -L "$S/network-online.target.wants/NetworkManager-wait-online.service"
+          test "$(readlink "$S/default.target")" = /usr/lib/systemd/system/graphical.target
+          for gone in multi-user.target.wants/systemd-networkd.service sockets.target.wants/systemd-networkd.socket multi-user.target.wants/iwd.service multi-user.target.wants/sshd.service; do
+            if [ -e "$S/$gone" ] || [ -L "$S/$gone" ]; then echo "still enabled: $gone"; exit 1; fi
+          done
+          grep -q 'autologin-user=secarch' build/iso-profile/airootfs/etc/lightdm/lightdm.conf.d/50-secarch-live.conf
+          grep -q '"/etc/sudoers.d/10-secarch-live"\]="0:0:440"' build/iso-profile/profiledef.sh
+          if grep -qx plymouth build/iso-profile/packages.x86_64; then echo "plymouth must not be in the ISO"; exit 1; fi

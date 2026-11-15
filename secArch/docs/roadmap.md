@@ -194,7 +194,7 @@
 | `make check` | ✅ ผ่านบน WSL |
 | Configs / harden.sh | ✅ ตรวจใน container Arch (ยังไม่ทดสอบบน Arch ที่มี systemd) |
 | Package repo (`secarch-tools`) | ✅ build + `pacman -S` จาก repo ท้องถิ่นผ่าน (ยังไม่ทดสอบ `--sign`) |
-| Live ISO | ⏳ build ได้ (2.0 GB) แต่ **ยังไม่เคย boot** และ boot เข้า CLI |
+| Live ISO | ⏳ build ได้ (2.0 GB) และ boot ถึง XFCE autologin ใน QEMU (TCG) แล้ว แต่ยังไม่ได้ทดสอบ UEFI/KVM/hardware จริง |
 | Desktop Scripts | ⏳ `bash -n` ผ่าน ยังไม่ทดสอบจริงบน Arch |
 | Arch Linux จริง / VM | ❌ ยังไม่เคยติดตั้งเพื่อทดสอบ |
 | `toollist.txt` | ⚠️ 22 จาก 71 package ไม่อยู่ใน repo ทางการ และบางชื่อไม่ใช่ package จริง |
@@ -207,7 +207,7 @@
 ## Next Milestones
 
 1. **Phase 14 gate:** boot ISO ใน QEMU/VM, ทดสอบ `desktop/*.sh` และ `harden.sh` บน Arch ที่มี systemd จริง
-2. สลับ kernel ใน ISO เป็น `linux-hardened` และตั้ง `graphical.target` + autologin ถ้าต้องการ desktop ทันที
+2. สลับ kernel ใน ISO เป็น `linux-hardened` (~~`graphical.target` + autologin~~ ทำแล้วด้วย `iso/services.txt`)
 3. แก้รายการ `tools/toollist.txt`: ชื่อ package ที่ผิด และตัดสินใจนโยบาย BlackArch (รวม/แยก)
 4. ทดสอบ `build-pkg --sign` พร้อม keyring ของโปรเจกต์ (`secarch-keyring`)
 5. ~~เพิ่ม CI (รัน `make check` อัตโนมัติ)~~ — เพิ่มแล้วที่ `.github/workflows/ci.yml` (รันผ่านทั้ง 2 job บน GitHub แล้ว)

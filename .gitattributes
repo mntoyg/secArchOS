@@ -23,6 +23,7 @@ packages.x86_64 text eol=lf
 .bashrc     text eol=lf
 .vimrc      text eol=lf
 .tmux.conf  text eol=lf
+secArch/iso/airootfs/etc/sudoers.d/* text eol=lf
 
 # Binaries
 *.exe   binary

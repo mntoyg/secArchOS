@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 #include <set>
@@ -139,6 +140,10 @@ bool valid_work_dir(const fs::path& p) {
     return norm.filename().string().find("secarch") != std::string::npos;
 }
 
+const std::vector<std::string> EXTRA_PERMISSIONS = {
+    R"X(["/etc/sudoers.d/10-secarch-live"]="0:0:440")X",
+};
+
 bool patch_profiledef(const fs::path& profile) {
     fs::path file = profile / "profiledef.sh";
     std::vector<std::string> lines = read_lines(file);
@@ -157,6 +162,15 @@ bool patch_profiledef(const fs::path& profile) {
         }
     }
     if (replaced != 4) log_warn("profiledef.sh ของ releng ต่างจากที่คาด — แก้ได้ " + std::to_string(replaced) + "/4 ค่า");
+
+    auto perms = std::find_if(lines.begin(), lines.end(), [](const std::string& l) { return starts_with(l, "file_permissions=("); });
+    if (perms == lines.end()) {
+        log_warn("ไม่พบ file_permissions ใน profiledef.sh — sudoers.d ของ live user อาจใช้ไม่ได้");
+    } else {
+        std::vector<std::string> extra;
+        for (const auto& p : EXTRA_PERMISSIONS) extra.push_back("  " + p);
+        lines.insert(perms + 1, extra.begin(), extra.end());
+    }
     return write_lines(file, lines);
 }
 
@@ -220,6 +234,46 @@ void copy_overlay(const fs::path& profile) {
     log_ok("overlay: dotfiles (root, /etc/skel)");
 }
 
+bool safe_airootfs_path(const std::string& p) {
+    return starts_with(p, "/etc/") && p.find("..") == std::string::npos && p.back() != '/';
+}
+
+bool apply_services(const fs::path& profile) {
+    fs::path list = iso_src() / "services.txt";
+    std::error_code ec;
+    if (!fs::exists(list, ec)) { log_warn("ไม่พบ iso/services.txt — ข้ามการตั้งค่า service"); return true; }
+
+    fs::path root = profile / "airootfs";
+    int removed = 0, linked = 0;
+    for (const auto& raw : read_lines(list)) {
+        std::string line = trim(raw);
+        if (line.empty() || line[0] == '#') continue;
+
+        std::istringstream in(line);
+        std::string op, path, target;
+        in >> op >> path >> target;
+
+        if (!safe_airootfs_path(path)) { log_err("services.txt: path ไม่ปลอดภัย: " + line); return false; }
+        fs::path dest = root / path.substr(1);
+
+        if (op == "remove" && target.empty()) {
+            if (fs::remove(dest, ec)) removed++;
+            else log_warn("services.txt: ไม่พบ " + path + " ใน releng (ข้าม)");
+        } else if (op == "link" && !target.empty() && target[0] == '/') {
+            fs::create_directories(dest.parent_path(), ec);
+            fs::remove(dest, ec);
+            fs::create_symlink(target, dest, ec);
+            if (ec) { log_err("services.txt: สร้าง symlink ไม่ได้: " + path + " (" + ec.message() + ")"); return false; }
+            linked++;
+        } else {
+            log_err("services.txt: บรรทัดไม่ถูกต้อง: " + line);
+            return false;
+        }
+    }
+    log_ok("services: ลบ " + std::to_string(removed) + " link, สร้าง " + std::to_string(linked) + " link (iso/services.txt)");
+    return true;
+}
+
 bool prepare_profile() {
     log_section("Preparing ISO Profile");
 
@@ -250,6 +304,7 @@ bool prepare_profile() {
     log_ok("pacman.conf");
 
     copy_overlay(profile);
+    if (!apply_services(profile)) return false;
 
     log_info("Profile พร้อมแล้ว — รัน --build เพื่อสร้าง ISO");
     return true;

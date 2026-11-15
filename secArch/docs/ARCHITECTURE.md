@@ -149,7 +149,8 @@ configs/harden.sh ──► /etc/sysctl.d/99-secarch.conf
 ```
 setup-desktop.sh  (หรือ setup-i3.sh)  ──►  create-menu.sh  ──►  custom-grub.sh  ──►  reboot
 ```
-Live ISO ปัจจุบัน boot เข้า CLI (ยังไม่ได้ตั้ง `graphical.target`/autologin)
+Live ISO boot เข้า XFCE ด้วย LightDM autologin เป็นผู้ใช้ `secarch` (ไม่มี password, `sudo` แบบ NOPASSWD เฉพาะ live) โดย `iso/services.txt` เปิด `NetworkManager` + `lightdm`
+และถอด `systemd-networkd`, `iwd`, `sshd` ของ releng ออก (เก็บ `systemd-resolved` ไว้ให้ NetworkManager) ไม่รวม `plymouth` ใน ISO (ไม่ได้ตั้งค่าไว้ และพบว่าทำให้ boot ค้างในการทดสอบ — `custom-grub.sh` ติดตั้งเองบนระบบที่ติดตั้งจริง)
 
 ---
 
@@ -162,7 +163,8 @@ Live ISO ปัจจุบัน boot เข้า CLI (ยังไม่ไ�
 | `pacman.conf`, `sshd_config` | `pacman-conf`, `sshd -t` ใน container Arch | บน Arch ที่มี systemd จริง |
 | `harden.sh` | container Arch: dry-run, มี/ไม่มี key, รันซ้ำ, rollback, `--pacman` | `systemctl reload`, `sysctl -p` จริง |
 | `build-pkg` + PKGBUILD | container Arch: build, repo-add, `pacman -S` จาก repo ท้องถิ่น | `--sign` (ต้องมี GPG key) |
-| `isobuilder` | container Arch (privileged): `mkarchiso` ได้ ISO 2.0 GB ที่มี secarch-tools | **boot ISO**, `--flash` กับ USB จริง |
+| `isobuilder` | container Arch (privileged): `mkarchiso` ได้ ISO 2.0 GB ที่มี secarch-tools | `--flash` กับ USB จริง |
+| live ISO boot | container Arch + QEMU (TCG, ไม่มี KVM): ถึง XFCE autologin, NetworkManager ได้ IP (user-mode net), `lightdm` ขึ้นภายใน ~4 นาที | UEFI boot, KVM/hardware จริง (GPU, Wi-Fi), ทดสอบซ้ำหลายรอบ (หลังถอด plymouth รันสำเร็จ 1 รอบ) |
 | `desktop/*.sh` | `bash -n` | รันจริงบน Arch |
 | รายการ `toollist.txt` | — | 22 จาก 71 package ไม่อยู่ใน repo ทางการของ Arch (พึ่ง BlackArch) และบางชื่อไม่ใช่ package จริง |
 
