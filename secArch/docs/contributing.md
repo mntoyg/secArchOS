@@ -7,7 +7,7 @@
 
 ## ขอบเขต
 
-SecArch เป็นโปรเจกต์เพื่อ **การศึกษาและการทดสอบที่ได้รับอนุญาต** เท่านั้น
+SecArch ตั้งเป้าเป็น OS ที่ใช้งานได้จริง โดยเครื่องมือ dual-use ใช้เฉพาะ **การทดสอบที่ได้รับอนุญาต** เท่านั้น
 
 - tool ต้องเป็น template / reference / trainer / wrapper ไม่ใช่ exploit สำเร็จรูป
 - ห้าม hardcode target, IP/domain ของเหยื่อจริง หรือ credential จริง
@@ -56,4 +56,4 @@ make check
 - ทำทีละ step: implement, verify, commit, push
 - commit message เป็นภาษาอังกฤษ: subject สั้นแบบ imperative แล้วตามด้วย bullet รายละเอียด
 - ปิดท้ายด้วยบรรทัด `Co-Authored-By:` ของ agent ที่ทำงานจริง
-- repo เป็น private เสมอ ห้าม force add artifacts (`bin/`, `*.iso`)
+- repo เป็น public ห้ามมีข้อมูลส่วนตัว ห้าม force add artifacts (`bin/`, `*.iso`)

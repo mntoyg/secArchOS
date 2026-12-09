@@ -70,7 +70,7 @@ secArch/
 ## 3. หลักการออกแบบ (Design Principles)
 
 1. **C++17 เป็นแกน** — เครื่องมือหลักเขียนด้วย C++17 ล้วน Bash เป็นตัว orchestrate และทำงานระดับระบบ
-2. **Educational + authorized-use เท่านั้น** — เครื่องมือ dual-use ทุกตัวมีคำเตือน trainer ใช้ข้อมูลสังเคราะห์ล้วน
+2. **Authorized-use เท่านั้น** — เครื่องมือ dual-use ทุกตัวมีคำเตือน trainer ใช้ข้อมูลสังเคราะห์ล้วน
 3. **แยก tools เป็น 2 กลุ่ม** — *Security tools* (netscanner, exploitsugg, ...) กับ *Trainers* (seclearn, malware-trainer, ...)
 4. **Self-contained binaries** — แต่ละ tool เป็นไฟล์เดียว compile เป็น 1 binary ไม่ต้องอ่านไฟล์ข้อมูลตอนรัน
    (รายการ package ถูกฝังตอน build ผ่าน `toollist.inc`)

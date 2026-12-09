@@ -65,7 +65,7 @@
 | Reference data | ✅ `toollist.txt` (71 รายการ) แต่ 22 รายการไม่อยู่ใน repo ทางการของ Arch |
 | Docs (README/ARCHITECTURE/CHANGELOG/roadmap/hardening/install/tool/contributing) | ✅ sync กับ repo แล้ว |
 | AGENTS.md + AI coordination | ✅ |
-| GitHub (private) | ✅ `mntoyg/secArchOS` |
+| GitHub (public) | ✅ `mntoyg/secArchOS` |
 | Arch Linux ติดตั้งจริง (VM) | ❌ ยังไม่เคยรัน |
 
 ---

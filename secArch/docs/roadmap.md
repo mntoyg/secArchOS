@@ -198,7 +198,7 @@
 | Desktop Scripts | ⏳ `bash -n` ผ่าน ยังไม่ทดสอบจริงบน Arch |
 | Arch Linux จริง / VM | ❌ ยังไม่เคยติดตั้งเพื่อทดสอบ |
 | `toollist.txt` | ⚠️ 22 จาก 71 package ไม่อยู่ใน repo ทางการ และบางชื่อไม่ใช่ package จริง |
-| GitHub | ✅ private repo `mntoyg/secArchOS` (branch `main`) |
+| GitHub | ✅ public repo `mntoyg/secArchOS` (branch `main`) |
 
 **Environment ที่ใช้พัฒนา:** Windows + WSL2 (Ubuntu 24.04) สำหรับ compile/`make check` และ Docker (`archlinux`) สำหรับทดสอบ script ระดับระบบและ `mkarchiso`
 

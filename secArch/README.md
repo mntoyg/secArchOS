@@ -3,7 +3,8 @@
 **SecArch** เป็น custom security-focused Linux distribution ที่ build บน **Arch Linux** (rolling release)
 พร้อมชุด C++ tools สำหรับงาน security testing, hardening และการเรียนรู้ด้าน offensive/defensive security
 
-> โปรเจกต์นี้พัฒนาเพื่อการศึกษา (education) และการทดสอบความปลอดภัยที่ได้รับอนุญาต (authorized testing) เท่านั้น
+> เป้าหมายคือระบบปฏิบัติการที่ใช้งานได้จริง (ยังอยู่ระหว่างพัฒนา ยังไม่ควรใช้กับเครื่องสำคัญ)
+> เครื่องมือด้าน security ใช้สำหรับการทดสอบที่ได้รับอนุญาต (authorized testing) เท่านั้น
 > อ่านหัวข้อ [Legal & Ethical Use](#legal--ethical-use) ก่อนใช้งาน
 
 ---

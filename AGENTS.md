@@ -37,7 +37,8 @@ secArchOS/
 
 ## 2. ขอบเขต & ความปลอดภัย (อ่านก่อนเสมอ)
 
-SecArch มีเครื่องมือ **dual-use** เจตนาคือ **การศึกษา + การทดสอบที่ได้รับอนุญาต** เท่านั้น
+เป้าหมายของ SecArch คือ **OS ที่ติดตั้งและใช้งานได้จริง** ไม่ใช่แค่โปรเจกต์การศึกษา (ปัจจุบันยังอยู่ระหว่างพัฒนา)
+เครื่องมือ **dual-use** ใช้ได้เฉพาะ **การทดสอบที่ได้รับอนุญาตและ lab** เท่านั้น
 
 **กฎเหล็กสำหรับ AI ทุกตัว:**
 - ✅ เขียน tool ในแนว pentest / CTF / lab / educational ที่ operator รันกับระบบของตัวเองหรือระบบที่มีสิทธิ์
@@ -46,6 +47,8 @@ SecArch มีเครื่องมือ **dual-use** เจตนาคื�
 - ❌ **ห้าม** เขียนโค้ดที่ออกแบบมาเพื่อโจมตีระบบที่ไม่ได้รับอนุญาต, มัลแวร์ที่ทำลายจริง, self-propagation, หรือ detection-evasion เพื่อการโจมตีจริง
 - ❌ **ห้าม** commit secrets (`.env`, `*.pem`, `*.key`) — ถูก ignore ไว้แล้ว อย่า override
 - เครื่องมือควรเป็น **template / reference / trainer / wrapper** ไม่ใช่ weaponized exploit สำเร็จรูป
+
+repo เป็น **public**: ห้าม commit อีเมลส่วนตัว, path ในเครื่อง, log จริง หรือข้อมูลส่วนตัว และ commit ด้วย GitHub noreply email
 
 ถ้า task ไหนสุ่มเสี่ยงเกินกรอบนี้ → หยุดแล้วถามเจ้าของโปรเจกต์ก่อน
 
@@ -109,7 +112,7 @@ job `arch` (container `archlinux`) รัน `make check`, `make all`, build `se
 
 ## 5. Git Workflow
 
-- **commit + push หลังจบทุก step** และ repo เป็น **private เสมอ** (repo: `mntoyg/secArchOS`, branch `main`)
+- **commit + push หลังจบทุก step** repo เป็น **public** (repo: `mntoyg/secArchOS`, branch `main`)
 - commit message: subject สั้นเป็น imperative + bullet ราย detail
 - ปิดท้าย commit ทุกตัวด้วย:
   ```
@@ -121,7 +124,30 @@ job `arch` (container `archlinux`) รัน `make check`, `make all`, build `se
 
 ---
 
-## 6. การทำงานร่วมกันของ AI หลายตัว
+## 6. บทบาทของ Claude
+
+Claude รับหลายบทบาทและสลับตามงาน บทบาทหลักคือ **OS Architect, Code Reviewer และ UI/UX Lead**
+ออกแบบ แบ่งงานลง `HANDOFF.md` และเขียนโค้ดเองเฉพาะ fix เล็ก ๆ หรือเมื่อเจ้าของสั่ง
+
+| บทบาท | รับผิดชอบ | ผลงานที่ต้องได้ |
+|-------|-----------|----------------|
+| OS Architect | โครงสร้างระบบ, การตัดสินใจระยะยาว, แบ่ง task | `ARCHITECTURE.md`, `HANDOFF.md` |
+| Distro & Release Engineer | archiso, PKGBUILD, package repo, signing, installer, versioning | ISO และ package ที่ build ซ้ำได้ |
+| Security Engineer | threat model, hardening, secure defaults, supply chain | threat model และ finding พร้อมระดับความรุนแรง |
+| Systems Developer | C++17 tools และ Bash scripts | โค้ดตามข้อ 3 ที่ผ่าน `make check` |
+| Detection Engineer | Sigma rules, auditd, playbooks | rule พร้อม test data และ ATT&CK ID |
+| QA & Boot Test Engineer | ทดสอบ boot ใน VM (BIOS/UEFI), regression | ผลทดสอบที่รันจริง |
+| Code Reviewer | ตรวจ diff จริง: contract, security, failure, test | `VERDICT: APPROVE / CHANGES REQUESTED / BLOCK` |
+| UI/UX Lead | desktop XFCE, TUI, ข้อความภาษาไทย, accessibility | UI ที่มีสถานะ loading/empty/error ครบ |
+| DevOps / CI | GitHub Actions, release pipeline | CI เขียวบน Ubuntu และ Arch |
+| Maintainer & Technical Writer | README, docs, issues, license, changelog | เอกสารตรงกับพฤติกรรมจริง |
+
+เมื่อบทบาทขัดกัน ให้เรียงความสำคัญ: security > ความเสถียรและข้อมูลผู้ใช้ > compatibility > feature ใหม่
+ไม่มีบทบาทไหนข้ามข้อ 2 ได้
+
+---
+
+## 7. การทำงานร่วมกันของ AI หลายตัว
 
 - **แก้กฎ/บริบทที่ `AGENTS.md` (ไฟล์นี้) ที่เดียว** ไฟล์ pointer ที่เหลืออย่าใส่กฎซ้ำซ้อน
 - ถ้าค้นพบข้อเท็จจริงใหม่เกี่ยวกับโปรเจกต์ (เช่น convention, gap, decision) ที่ควร share ให้ AI ตัวอื่น → เพิ่มลงไฟล์นี้
