@@ -139,7 +139,7 @@ configure_grub() {
     if grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULT"; then
         local w
         for w in quiet splash; do
-            grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULT" | grep -qw "$w" || \
+            grep -qw "$w" < <(grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULT") || \
                 sed -i -E "s|^(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*)(\")|\1 $w\2|" "$GRUB_DEFAULT"
         done
         sed -i -E 's|^(GRUB_CMDLINE_LINUX_DEFAULT=")[[:space:]]+|\1|' "$GRUB_DEFAULT"
@@ -155,9 +155,9 @@ configure_plymouth() {
     backup "$MKINITCPIO"
     if ! grep -qE '^HOOKS=' "$MKINITCPIO"; then
         warn "ไม่พบ HOOKS= ใน $MKINITCPIO — เพิ่ม hook plymouth เอง (หลัง base และ udev/systemd)"
-    elif ! grep -E '^HOOKS=' "$MKINITCPIO" | grep -qw plymouth; then
+    elif ! grep -qw plymouth < <(grep -E '^HOOKS=' "$MKINITCPIO"); then
         sed -i -E 's#^(HOOKS=\([^)]*\b(udev|systemd)\b)#\1 plymouth#' "$MKINITCPIO"
-        grep -E '^HOOKS=' "$MKINITCPIO" | grep -qw plymouth || \
+        grep -qw plymouth < <(grep -E '^HOOKS=' "$MKINITCPIO") || \
             warn "ไม่พบ udev/systemd ใน HOOKS — เพิ่ม hook plymouth เอง (หลัง base และ udev/systemd)"
     fi
     finish_backup
